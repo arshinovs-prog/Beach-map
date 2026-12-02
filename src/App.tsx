@@ -1318,11 +1318,10 @@ function App() {
               style={{ backgroundImage: `url("${getBeachPhotoPath(selectedSector)}")` }}
             >
               <div className="beach-photo-topline">
-                <span className="beach-photo-brand">BEACH MAP</span>
+                <div className={'beach-photo-status status-' + selectedSector.status_color}>{getMainStatusText(selectedSector)}</div>
                 <button className="close-button" aria-label="Закрыть карточку" onClick={() => handleSelectSector(null)}>×</button>
               </div>
               <div className="beach-photo-overlay">
-                <div className={'beach-photo-status status-' + selectedSector.status_color}>{getMainStatusText(selectedSector)}</div>
                 <div className="beach-photo-place"><h2>{selectedSector.name}</h2></div>
                 <span className="beach-photo-type">{selectedSector.beach_type === 'pebble' ? 'Галечный пляж' : 'Песчаный пляж'}{selectedSector.access_name ? ' · ' + selectedSector.access_name : ''}</span>
                 <div className="beach-photo-meta">
