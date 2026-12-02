@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - feature/anonymous-auth-bootstrap
+      - feature/coastal-glass-home
   pull_request:
     branches:
       - main
       - feature/anonymous-auth-bootstrap
+      - feature/coastal-glass-home
 
 jobs:
   build-and-browser-smoke:
