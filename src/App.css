@@ -2902,14 +2902,19 @@ button:focus-visible,
 }
 
 
-/* COASTAL GLASS v3 — immersive photo header with a blurred glass footer. */
+
+/* COASTAL GLASS — canonical photo header.
+   Keep this as the single final source of truth for the immersive header. */
 .sector-panel .beach-photo {
   position: relative;
-  height: 316px;
-  min-height: 316px;
-  margin-inline: -18px;
+  display: block;
+  flex: 0 0 326px;
+  height: 326px;
+  min-height: 326px;
+  margin: 0 -18px;
   overflow: hidden;
   isolation: isolate;
+  background-color: #174c5c;
   background-position: center 48%;
   background-size: cover;
   border-radius: 24px 24px 0 0;
@@ -2923,42 +2928,44 @@ button:focus-visible,
   pointer-events: none;
   background: linear-gradient(180deg,
     rgba(5, 28, 38, .20) 0%,
-    rgba(5, 28, 38, 0) 38%,
-    rgba(4, 35, 48, .16) 64%,
-    rgba(4, 35, 48, .58) 100%);
+    rgba(5, 28, 38, 0) 34%,
+    rgba(4, 35, 48, .12) 58%,
+    rgba(4, 35, 48, .46) 100%) !important;
 }
 .sector-panel .beach-photo::after {
   content: "" !important;
   display: block !important;
   position: absolute;
   z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 57%;
+  inset: auto 0 0;
+  height: 62%;
   pointer-events: none;
   background: linear-gradient(180deg,
     rgba(12, 72, 91, 0) 0%,
-    rgba(12, 72, 91, .30) 38%,
-    rgba(10, 61, 80, .68) 100%);
-  -webkit-backdrop-filter: blur(9px) saturate(135%);
-  backdrop-filter: blur(9px) saturate(135%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.62) 24%, #000 56%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.62) 24%, #000 56%);
+    rgba(12, 72, 91, .24) 36%,
+    rgba(10, 52, 70, .72) 100%);
+  -webkit-backdrop-filter: blur(13px) saturate(140%);
+  backdrop-filter: blur(13px) saturate(140%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.55) 20%, #000 52%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.55) 20%, #000 52%);
 }
 .sector-panel .beach-photo-topline {
+  position: absolute;
   z-index: 4;
-  top: 13px;
-  left: 15px;
-  right: 15px;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
   align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 .sector-panel .beach-photo-brand {
   padding: 8px 11px;
   border: 1px solid rgba(255,255,255,.35);
   border-radius: 999px;
-  background: rgba(15, 54, 68, .20);
-  color: rgba(255,255,255,.92);
+  background: rgba(15,54,68,.22);
+  color: rgba(255,255,255,.94);
   font-size: 9px;
   font-weight: 850;
   letter-spacing: .16em;
@@ -2966,12 +2973,20 @@ button:focus-visible,
   backdrop-filter: blur(14px);
 }
 .sector-panel .beach-photo .close-button {
+  position: static;
+  flex: 0 0 38px;
   width: 38px;
   height: 38px;
+  display: grid;
+  place-items: center;
   border: 1px solid rgba(255,255,255,.54);
+  border-radius: 50%;
   background: rgba(239,249,250,.28);
   color: #fff;
   box-shadow: 0 5px 18px rgba(4,31,42,.16), inset 0 1px 0 rgba(255,255,255,.3);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  font-size: 25px;
 }
 .sector-panel .beach-photo-overlay {
   position: absolute;
@@ -2982,35 +2997,44 @@ button:focus-visible,
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 5px;
   color: #fff;
 }
 .sector-panel .beach-photo-status {
-  margin-bottom: 2px;
-  font-size: clamp(20px, 5.2vw, 25px);
-  line-height: 1.12;
+  display: block;
+  margin: 0 0 2px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  font-size: clamp(22px, 5.8vw, 27px);
+  line-height: 1.1;
   font-weight: 900;
   letter-spacing: -.045em;
-  text-shadow: 0 2px 14px rgba(4,25,34,.34);
+  text-shadow: 0 2px 14px rgba(4,25,34,.42);
 }
-.sector-panel .beach-photo-status.status-green { color: #a7f0c4; }
-.sector-panel .beach-photo-status.status-yellow { color: #ffd477; }
-.sector-panel .beach-photo-status.status-red { color: #ff9a9f; }
-.sector-panel .beach-photo-status.status-gray { color: #e0e9ef; }
+.sector-panel .beach-photo-status.status-green { color: #a7f0c4 !important; }
+.sector-panel .beach-photo-status.status-yellow { color: #ffd477 !important; }
+.sector-panel .beach-photo-status.status-red { color: #ff9a9f !important; }
+.sector-panel .beach-photo-status.status-gray { color: #e0e9ef !important; }
 .sector-panel .beach-photo-place h2 {
   margin: 0;
   color: #fff;
-  font-size: clamp(27px, 7vw, 34px);
-  line-height: 1.05;
+  font-size: clamp(30px, 7.6vw, 36px);
+  line-height: 1.03;
   font-weight: 900;
   letter-spacing: -.055em;
-  text-shadow: 0 2px 16px rgba(4,25,34,.35);
+  text-shadow: 0 2px 16px rgba(4,25,34,.42);
 }
 .sector-panel .beach-photo-type {
-  color: rgba(255,255,255,.88);
+  color: rgba(255,255,255,.9);
   font-size: 12px;
   font-weight: 650;
-  text-shadow: 0 1px 9px rgba(4,25,34,.32);
+  text-shadow: 0 1px 9px rgba(4,25,34,.36);
 }
 .sector-panel .beach-photo-meta {
   width: 100%;
@@ -3019,11 +3043,11 @@ button:focus-visible,
   align-items: center;
   gap: 12px;
   margin-top: 11px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255,255,255,.34);
+  padding: 11px 13px;
+  border: 1px solid rgba(255,255,255,.38);
   border-radius: 18px;
-  background: linear-gradient(115deg, rgba(226,246,249,.24), rgba(214,239,244,.13));
-  box-shadow: 0 8px 22px rgba(4,31,42,.13), inset 0 1px 0 rgba(255,255,255,.28);
+  background: linear-gradient(115deg, rgba(226,246,249,.25), rgba(214,239,244,.14));
+  box-shadow: 0 8px 22px rgba(4,31,42,.14), inset 0 1px 0 rgba(255,255,255,.3);
   -webkit-backdrop-filter: blur(22px) saturate(155%);
   backdrop-filter: blur(22px) saturate(155%);
 }
@@ -3032,76 +3056,79 @@ button:focus-visible,
   align-items: center;
   gap: 8px;
   min-width: 0;
+  padding: 0;
+  border: 0;
   color: #fff;
 }
 .sector-panel .beach-photo-meta .beach-weather-icon {
-  width: 31px;
-  height: 31px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   display: grid;
   place-items: center;
-  flex: 0 0 31px;
 }
-.sector-panel .beach-photo-meta .beach-weather-icon svg {
-  width: 29px;
-  height: 29px;
-}
+.sector-panel .beach-photo-meta .beach-weather-icon svg { width: 29px; height: 29px; }
 .sector-panel .beach-photo-meta .beach-weather-reading {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 .sector-panel .beach-photo-meta .beach-weather-reading strong {
   color: #fff;
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1;
   font-weight: 850;
 }
 .sector-panel .beach-photo-meta .beach-weather-reading small {
-  color: rgba(255,255,255,.82);
-  font-size: 10px;
+  color: rgba(255,255,255,.86);
+  font-size: 11px;
 }
 .sector-panel .beach-photo-updated {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  margin: 0;
   padding-left: 12px;
-  border-left: 1px solid rgba(255,255,255,.28);
+  border-left: 1px solid rgba(255,255,255,.3);
   color: #fff;
-  font-size: 10px;
-  line-height: 1.3;
+  font-size: 11px;
+  line-height: 1.35;
 }
 .sector-panel .beach-photo-updated span {
-  color: rgba(255,255,255,.96);
-  font-size: 10px;
+  color: rgba(255,255,255,.97);
+  font-size: 11px;
   font-weight: 700;
 }
 .sector-panel .beach-photo-updated small {
-  color: rgba(255,255,255,.72);
-  font-size: 9px;
+  color: rgba(255,255,255,.76);
+  font-size: 10px;
 }
 .sector-panel .latest-observation {
   border-color: rgba(220,164,72,.25);
-  background: linear-gradient(125deg, rgba(255,248,231,.82), rgba(255,243,216,.68));
+  background: linear-gradient(125deg, rgba(255,248,231,.86), rgba(255,243,216,.74));
   box-shadow: 0 7px 22px rgba(118,87,37,.055), inset 0 1px 0 rgba(255,255,255,.9);
   -webkit-backdrop-filter: blur(16px) saturate(135%);
   backdrop-filter: blur(16px) saturate(135%);
 }
 @media (max-width: 600px) {
   .sector-panel .beach-photo {
-    height: 304px;
-    min-height: 304px;
+    flex-basis: 318px;
+    height: 318px;
+    min-height: 318px;
     margin-inline: -15px;
     border-radius: 24px 24px 0 0;
   }
   .sector-panel .beach-photo-topline { top: 12px; left: 13px; right: 13px; }
-  .sector-panel .beach-photo-overlay { left: 16px; right: 16px; bottom: 14px; gap: 4px; }
-  .sector-panel .beach-photo-status { font-size: clamp(19px, 5.3vw, 23px); }
-  .sector-panel .beach-photo-place h2 { font-size: clamp(27px, 7.3vw, 32px); }
-  .sector-panel .beach-photo-meta { gap: 8px; padding: 9px 10px; border-radius: 16px; }
+  .sector-panel .beach-photo-overlay { left: 16px; right: 16px; bottom: 14px; gap: 5px; }
+  .sector-panel .beach-photo-status { font-size: clamp(21px, 5.7vw, 25px); }
+  .sector-panel .beach-photo-place h2 { font-size: clamp(30px, 7.8vw, 35px); }
+  .sector-panel .beach-photo-meta { gap: 9px; padding: 10px 11px; border-radius: 16px; }
+  .sector-panel .beach-photo-meta .beach-weather-reading strong { font-size: 20px; }
   .sector-panel .beach-photo-updated { padding-left: 9px; }
-  .sector-panel .beach-photo-updated span { font-size: 9px; }
+  .sector-panel .beach-photo-updated span { font-size: 10px; }
+  .sector-panel .beach-photo-updated small { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sector-panel .beach-photo-meta { transition: none; }
