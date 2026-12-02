@@ -147,19 +147,6 @@ function getBeachPhotoPath(sector: Sector) {
   return `/images/beach/${surface}-${condition}.webp`
 }
 
-function getStatusText(status: string) {
-  switch (status) {
-    case 'green':
-      return 'Отличные условия'
-    case 'yellow':
-      return 'Средние условия'
-    case 'red':
-      return 'Плохие условия'
-    default:
-      return 'Данные устарели'
-  }
-}
-
 function getMainStatusText(sector: Sector) {
   if (sector.status_color === 'gray') return 'Данные устарели'
   if (sector.algae === 'high') return 'Много водорослей'
@@ -172,13 +159,16 @@ function getMainStatusText(sector: Sector) {
 }
 
 function getConditionLabel(kind: 'algae' | 'waves' | 'jellyfish', value: string | null) {
-  if (!value) return 'Нет данных'
-  const labels = {
-    algae: { none: 'Нет', low: 'Немного', high: 'Много' },
-    waves: { none: 'Нет', medium: 'Небольшие', high: 'Сильные' },
-    jellyfish: { none: 'Нет', low: 'Немного', high: 'Много' },
+  if (kind === 'waves') {
+    if (value === 'none') return 'Нет'
+    if (value === 'medium') return 'Небольшие'
+    if (value === 'high') return 'Сильные'
+    return 'Нет данных'
   }
-  return labels[kind][value as keyof typeof labels[typeof kind]] ?? 'Нет данных'
+  if (value === 'none') return 'Нет'
+  if (value === 'low') return 'Немного'
+  if (value === 'high') return 'Много'
+  return 'Нет данных'
 }
 
 function formatPeopleCount(count: number) {
@@ -188,7 +178,8 @@ function formatPeopleCount(count: number) {
     : mod10 === 1 ? 'человек'
     : mod10 >= 2 && mod10 <= 4 ? 'человека'
     : 'человек'
-  return `${count} ${noun} подтвердили это состояние`
+  const singular = mod10 === 1 && mod100 !== 11
+  return `${count} ${noun} ${singular ? 'подтвердил' : 'подтвердили'} это состояние`
 }
 
 function formatTime(value: string | null) {
