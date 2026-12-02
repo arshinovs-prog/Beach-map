@@ -149,17 +149,6 @@ function getStatusText(status: string) {
   }
 }
 
-function ConditionIcon({ kind }: { kind: 'algae' | 'waves' | 'jellyfish' }) {
-  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  return (
-    <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" {...common}>
-      {kind === 'algae' && <><path d="M24 39V10M24 25c-9 0-13-6-12-13 8 0 13 5 12 13ZM24 31c9 0 13-6 12-13-8 0-13 5-12 13ZM24 19c-5-2-7-6-6-11 5 1 7 5 6 11Z" /><path d="M17 40h14" /></>}
-      {kind === 'waves' && <><path d="M5 17c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 8 5" /><path d="M5 27c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 8 5" /><path d="M5 37c5 0 5-5 10-5s5 5 10 5 5-5 10-5 5 5 8 5" /></>}
-      {kind === 'jellyfish' && <><path d="M8 23a16 16 0 0 1 32 0c0 6-7 9-16 9S8 29 8 23Z" /><path d="M15 32c1 4-2 6-1 10M23 32v9M31 32c-1 4 2 6 1 10M12 22c2-2 4-2 6 0M30 22c2-2 4-2 6 0" /></>}
-    </svg>
-  )
-}
-
 function WeatherIcon({ code }: { code: number }) {
   const kind = code === 0 ? 'sun' : code <= 3 ? 'cloud' : code >= 51 ? 'rain' : 'cloud'
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -444,7 +433,6 @@ function App() {
   const [reportJellyfish, setReportJellyfish] = useState('none')
   const [reportBusy, setReportBusy] = useState(false)
   const [reviewReportOpen, setReviewReportOpen] = useState(false)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [reportMessage, setReportMessage] = useState('')
   const [reportMode, setReportMode] = useState<'view' | 'edit'>('view')
   const [myReport, setMyReport] = useState<{ id: number; algae: string; waves: string; jellyfish: string; created_at: string } | null>(null)
@@ -963,8 +951,7 @@ function App() {
   async function loadMySectorActivity(sectorId: number) {
     const { data: authData } = await supabase.auth.getUser()
     const userId = authData.user?.id
-    if (!userId) { setIsAuthenticated(false); setMyReport(null); setCooldownUntil(null); return }
-    setIsAuthenticated(true)
+    if (!userId) { setMyReport(null); setCooldownUntil(null); return }
     const { data, error } = await supabase.rpc('get_my_sector_activity', { p_sector_id: sectorId })
     if (error) throw error
     const own = data?.[0] ?? null
