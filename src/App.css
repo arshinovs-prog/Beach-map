@@ -3133,3 +3133,172 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .sector-panel .beach-photo-meta { transition: none; }
 }
+
+ 
+/* BEACH MAP — selected reference: centered glass card (variant 2). */
+.sector-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.sector-panel-scroll {
+  background: transparent;
+}
+.sector-panel-content {
+  position: relative;
+  overflow: hidden;
+  padding: 0 18px 30px;
+  background:
+    linear-gradient(180deg, rgba(235,247,250,.80), rgba(226,241,247,.88));
+  border: 1px solid rgba(255,255,255,.82);
+  border-top: 0;
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 18px 42px rgba(13,66,86,.18), inset 0 1px 0 rgba(255,255,255,.82);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+}
+.sector-panel .beach-photo {
+  flex: 0 0 270px;
+  height: 270px;
+  min-height: 270px;
+  margin: 0 -18px;
+  border-radius: 24px 24px 0 0;
+  background-position: center 52%;
+}
+.sector-panel .beach-photo::before {
+  background: linear-gradient(180deg, rgba(4,28,44,.18), transparent 38%, rgba(3,36,54,.08) 57%, rgba(3,35,52,.65) 100%) !important;
+}
+.sector-panel .beach-photo::after {
+  height: 48%;
+  background: linear-gradient(180deg, transparent, rgba(4,48,67,.16) 35%, rgba(3,42,61,.64)) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  backdrop-filter: blur(10px) saturate(135%);
+}
+.sector-panel .beach-photo-topline {
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  align-items: flex-start;
+}
+.sector-panel .beach-photo-brand { display: none; }
+.sector-panel .beach-photo-status {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px !important;
+  margin: 0;
+  padding: 9px 16px !important;
+  border: 1px solid rgba(255,255,255,.54) !important;
+  border-radius: 999px !important;
+  background: rgba(25,112,91,.62) !important;
+  box-shadow: 0 6px 18px rgba(4,35,47,.16), inset 0 1px 0 rgba(255,255,255,.3) !important;
+  color: #fff !important;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: 0;
+  text-shadow: 0 1px 5px rgba(0,0,0,.2);
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+}
+.sector-panel .beach-photo-status.status-yellow { background: rgba(194,130,24,.76) !important; color: #fff !important; }
+.sector-panel .beach-photo-status.status-red { background: rgba(188,48,58,.78) !important; color: #fff !important; }
+.sector-panel .beach-photo-status.status-gray { background: rgba(91,108,124,.74) !important; color: #fff !important; }
+.sector-panel .beach-photo .close-button {
+  flex-basis: 38px;
+  width: 38px;
+  height: 38px;
+  background: rgba(225,243,250,.28);
+}
+.sector-panel .beach-photo-overlay {
+  left: 20px;
+  right: 20px;
+  bottom: 14px;
+  gap: 5px;
+}
+.sector-panel .beach-photo-place h2 {
+  font-size: clamp(30px, 7.4vw, 36px);
+  letter-spacing: -.05em;
+}
+.sector-panel .beach-photo-type { font-size: 12px; }
+.sector-panel .beach-photo-meta {
+  margin-top: 9px;
+  padding: 10px 13px;
+  border-radius: 17px;
+  background: rgba(215,240,246,.23);
+  border: 1px solid rgba(255,255,255,.46);
+  box-shadow: 0 7px 20px rgba(3,32,46,.14), inset 0 1px 0 rgba(255,255,255,.34);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+.sector-panel .latest-observation {
+  margin: 17px 0 19px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 18px;
+  background: rgba(244,250,251,.66);
+  box-shadow: 0 7px 22px rgba(24,78,94,.08), inset 0 1px 0 rgba(255,255,255,.88);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+.sector-panel .latest-observation-heading strong { color: #174f5b; }
+.sector-panel .latest-observation-heading small { color: #617d84; }
+.sector-panel .latest-observation p { color: #294d57; }
+.sector-panel .sector-condition-heading {
+  margin: 2px 0 13px;
+}
+.sector-panel .sector-condition-heading h3 { color: #153f4d; }
+.sector-panel .condition-selector-readonly {
+  gap: 9px;
+  margin-bottom: 18px;
+}
+.sector-panel .condition-summary-card {
+  position: relative;
+  min-height: 112px;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 8px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 18px;
+  background: rgba(244,251,252,.48);
+  box-shadow: 0 7px 20px rgba(30,76,88,.07), inset 0 1px 0 rgba(255,255,255,.82);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+.sector-panel .condition-summary-card::before {
+  display: block;
+  font-size: 25px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 4px rgba(20,90,110,.12));
+}
+.sector-panel .condition-summary-card:nth-child(1)::before { content: "🌿"; }
+.sector-panel .condition-summary-card:nth-child(2)::before { content: "🌊"; }
+.sector-panel .condition-summary-card:nth-child(3)::before { content: "🪼"; }
+.sector-panel .condition-summary-card strong {
+  color: #41656d;
+  font-size: 11px;
+}
+.sector-panel .condition-summary-card span {
+  color: #174f5b;
+  font-size: 13px;
+  font-weight: 850;
+}
+.sector-panel .sector-actions-report { gap: 9px; }
+@media (max-width: 600px) {
+  .sector-panel-content { padding: 0 15px 28px; }
+  .sector-panel .beach-photo {
+    flex-basis: 258px;
+    height: 258px;
+    min-height: 258px;
+    margin-inline: -15px;
+  }
+  .sector-panel .beach-photo-topline { top: 13px; left: 14px; right: 14px; }
+  .sector-panel .beach-photo-overlay { left: 16px; right: 16px; bottom: 12px; }
+  .sector-panel .beach-photo-status { min-height: 35px !important; padding: 8px 13px !important; font-size: 12px; }
+  .sector-panel .beach-photo-meta { gap: 8px; padding: 9px 10px; }
+  .sector-panel .condition-selector-readonly { gap: 6px; }
+  .sector-panel .condition-summary-card { min-height: 100px; padding: 11px 4px; border-radius: 15px; }
+  .sector-panel .condition-summary-card::before { font-size: 23px; }
+  .sector-panel .condition-summary-card strong { font-size: 10px; }
+  .sector-panel .condition-summary-card span { font-size: 12px; }
+}
