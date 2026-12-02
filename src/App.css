@@ -3355,3 +3355,75 @@ button:focus-visible,
     max-width: calc(100% - 50px);
   }
 }
+
+
+/* Variant 2 reference correction: continue the sea photo behind the glass content
+   and keep the three condition summaries in one horizontal row. */
+.sector-panel-content {
+  isolation: isolate;
+  background: transparent !important;
+}
+.sector-panel-content::before,
+.sector-panel-content::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+}
+.sector-panel-content::before {
+  z-index: 0;
+  background-image: var(--sector-photo-url);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+  filter: blur(15px) saturate(115%);
+  transform: scale(1.035);
+  opacity: .62;
+}
+.sector-panel-content::after {
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(218,239,246,.40) 0%,
+    rgba(229,243,248,.72) 24%,
+    rgba(235,246,250,.84) 100%
+  );
+}
+.sector-panel-content > * {
+  position: relative;
+  z-index: 2;
+}
+.sector-panel .condition-selector-readonly {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 8px !important;
+  width: 100%;
+}
+.sector-panel .condition-selector-readonly .condition-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 112px;
+  padding: 12px 5px;
+  text-align: center;
+  background: rgba(245,252,254,.48);
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 17px;
+  box-shadow: 0 7px 20px rgba(30,76,88,.07), inset 0 1px 0 rgba(255,255,255,.78);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+@media (max-width: 600px) {
+  .sector-panel .condition-selector-readonly {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .sector-panel .condition-selector-readonly .condition-summary-card {
+    min-height: 100px;
+    padding: 10px 3px;
+  }
+}
