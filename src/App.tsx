@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
@@ -1309,7 +1309,7 @@ function App() {
       {selectedSector && (
         <div className="sector-panel" role="dialog" aria-label={'Состояние пляжа: ' + selectedSector.name}>
           <div className="sector-panel-scroll">
-            <div className="sector-panel-content">
+            <div className="sector-panel-content" style={{ '--sector-photo-url': `url("${getBeachPhotoPath(selectedSector)}")` } as CSSProperties}>
           {reportMode === 'view' ? <>
             <div
               className="beach-photo"
