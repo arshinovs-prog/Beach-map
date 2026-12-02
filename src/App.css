@@ -3497,3 +3497,95 @@ button:focus-visible,
   font-size: 13px;
   font-weight: 850;
 }
+
+
+/* FINAL CARD POLISH — photo continuity, modern line icons, right-aligned weather. */
+.sector-panel-scroll {
+  background: transparent !important;
+}
+.sector-panel-content {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+.sector-panel-content::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: -24px !important;
+  pointer-events: none !important;
+  background-image: var(--sector-photo-url) !important;
+  background-repeat: no-repeat !important;
+  background-position: center top !important;
+  background-size: calc(100% + 48px) 620px !important;
+  filter: blur(22px) saturate(125%) !important;
+  opacity: .92 !important;
+  transform: scale(1.02) !important;
+}
+.sector-panel-content::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(215,239,247,.10) 0%,
+    rgba(220,241,247,.22) 35%,
+    rgba(229,244,249,.42) 72%,
+    rgba(235,247,250,.58) 100%
+  ) !important;
+}
+.sector-panel-content > * {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Weather belongs on the right, confirmations on the left. */
+.sector-panel .beach-photo-meta {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) !important;
+}
+.sector-panel .beach-photo-updated {
+  grid-column: 1;
+  grid-row: 1;
+  padding-left: 0 !important;
+  padding-right: 12px;
+  border-left: 0 !important;
+  border-right: 1px solid rgba(255,255,255,.3);
+}
+.sector-panel .beach-weather-summary {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+/* Use the custom outline SVGs only; remove the older decorative emoji layer. */
+.sector-panel .condition-summary-card::before {
+  content: none !important;
+  display: none !important;
+}
+.sector-panel .condition-summary-icon {
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 0 2px !important;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(220,242,247,.54)) !important;
+  color: #167c91 !important;
+  box-shadow: 0 4px 12px rgba(20,88,105,.08), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.sector-panel .condition-summary-icon svg {
+  width: 24px !important;
+  height: 24px !important;
+  stroke-width: 1.65 !important;
+}
+@media (max-width: 600px) {
+  .sector-panel .beach-photo-meta {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr) !important;
+  }
+  .sector-panel .beach-photo-updated {
+    padding-right: 8px;
+  }
+}
