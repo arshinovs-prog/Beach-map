@@ -37,6 +37,13 @@ type Sector = {
 
   last_updated: string | null
   confirmation_count: number
+  exact_confirmation_count: number
+  last_exact_confirmation_at: string | null
+  latest_observation_algae: string | null
+  latest_observation_waves: string | null
+  latest_observation_jellyfish: string | null
+  latest_observation_at: string | null
+  latest_observation_differs: boolean
   algae_none_count: number
   algae_low_count: number
   algae_high_count: number
@@ -75,6 +82,13 @@ function normalizeSectorStatus(value: unknown): Sector {
     main_icon: nullableText('main_icon'),
     last_updated: nullableText('last_updated'),
     confirmation_count: number('confirmation_count'),
+    exact_confirmation_count: number('exact_confirmation_count'),
+    last_exact_confirmation_at: nullableText('last_exact_confirmation_at'),
+    latest_observation_algae: nullableText('latest_observation_algae'),
+    latest_observation_waves: nullableText('latest_observation_waves'),
+    latest_observation_jellyfish: nullableText('latest_observation_jellyfish'),
+    latest_observation_at: nullableText('latest_observation_at'),
+    latest_observation_differs: row.latest_observation_differs === true,
     algae_none_count: number('algae_none_count'),
     algae_low_count: number('algae_low_count'),
     algae_high_count: number('algae_high_count'),
@@ -137,16 +151,65 @@ function getStatusText(status: string) {
   switch (status) {
     case 'green':
       return 'Отличные условия'
-
     case 'yellow':
       return 'Средние условия'
-
     case 'red':
       return 'Плохие условия'
-
     default:
-      return 'Нет актуальных данных'
+      return 'Данные устарели'
   }
+}
+
+function getMainStatusText(sector: Sector) {
+  if (sector.status_color === 'gray') return 'Данные устарели'
+  if (sector.algae === 'high') return 'Много водорослей'
+  if (sector.algae === 'low') return 'Немного водорослей'
+  if (sector.waves === 'high') return 'Сильные волны'
+  if (sector.waves === 'medium') return 'Небольшие волны'
+  if (sector.jellyfish === 'high') return 'Много медуз'
+  if (sector.jellyfish === 'low') return 'Немного медуз'
+  return 'Отличные условия'
+}
+
+function getConditionLabel(kind: 'algae' | 'waves' | 'jellyfish', value: string | null) {
+  if (!value) return 'Нет данных'
+  const labels = {
+    algae: { none: 'Нет', low: 'Немного', high: 'Много' },
+    waves: { none: 'Нет', medium: 'Небольшие', high: 'Сильные' },
+    jellyfish: { none: 'Нет', low: 'Немного', high: 'Много' },
+  }
+  return labels[kind][value as keyof typeof labels[typeof kind]] ?? 'Нет данных'
+}
+
+function formatPeopleCount(count: number) {
+  const mod100 = count % 100
+  const mod10 = count % 10
+  const noun = mod100 >= 11 && mod100 <= 14 ? 'человек'
+    : mod10 === 1 ? 'человек'
+    : mod10 >= 2 && mod10 <= 4 ? 'человека'
+    : 'человек'
+  return `${count} ${noun} подтвердили это состояние`
+}
+
+function formatTime(value: string | null) {
+  return value
+    ? new Date(value).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    : null
+}
+
+function getWeatherDescription(code: number) {
+  if (code === 0) return 'Солнечно'
+  if (code === 1) return 'Преимущественно ясно'
+  if (code === 2) return 'Переменная облачность'
+  if (code === 3) return 'Облачно'
+  if (code === 45 || code === 48) return 'Туман'
+  if (code >= 51 && code <= 57) return 'Морось'
+  if (code >= 61 && code <= 67) return 'Дождь'
+  if (code >= 71 && code <= 77) return 'Снег'
+  if (code >= 80 && code <= 82) return 'Ливень'
+  if (code >= 85 && code <= 86) return 'Снегопад'
+  if (code >= 95) return 'Гроза'
+  return 'Погодные условия'
 }
 
 function WeatherIcon({ code }: { code: number }) {
@@ -489,9 +552,10 @@ function App() {
         'Загружаем сектора из Supabase...'
       )
 
-      const { data, error } =
-        await supabase
-          .rpc('get_sector_current_status')
+      const { data, error } = await supabase
+        .from('sector_card_details')
+        .select('*')
+        .order('sector_id')
 
       if (error) {
         console.error(
@@ -663,6 +727,13 @@ function App() {
             main_icon: null,
             last_updated: null,
             confirmation_count: 0,
+            exact_confirmation_count: 0,
+            last_exact_confirmation_at: null,
+            latest_observation_algae: null,
+            latest_observation_waves: null,
+            latest_observation_jellyfish: null,
+            latest_observation_at: null,
+            latest_observation_differs: false,
             algae_none_count: 0, algae_low_count: 0, algae_high_count: 0,
             waves_none_count: 0, waves_medium_count: 0, waves_high_count: 0,
             jellyfish_none_count: 0, jellyfish_low_count: 0, jellyfish_high_count: 0,
@@ -938,7 +1009,9 @@ function App() {
 
   async function refreshSectorStatuses() {
     const { data, error } = await supabase
-      .rpc('get_sector_current_status')
+      .from('sector_card_details')
+      .select('*')
+      .order('sector_id')
     if (error) throw error
     const normalized: Sector[] = (data ?? []).map(normalizeSectorStatus)
     sectorsRef.current = normalized
@@ -1254,7 +1327,7 @@ function App() {
               style={{ backgroundImage: `url("${getBeachPhotoPath(selectedSector)}")` }}
             >
               <div className="beach-photo-topline">
-                <div className={'status status-' + selectedSector.status_color}>{getStatusText(selectedSector.status_color)}</div>
+                <div className={'status status-' + selectedSector.status_color}>{getMainStatusText(selectedSector)}</div>
                 <button className="close-button" aria-label="Закрыть карточку" onClick={() => handleSelectSector(null)}>×</button>
               </div>
             </div>
@@ -1262,16 +1335,29 @@ function App() {
               <div className="beach-photo-caption">
                 <div className="beach-photo-place"><h2>{selectedSector.name}</h2></div>
                 <span className="beach-photo-type">{selectedSector.beach_type === 'pebble' ? 'Галечный пляж' : 'Песчаный пляж'}{selectedSector.access_name ? ' · ' + selectedSector.access_name : ''}</span>
-                <span className="beach-photo-updated">{selectedSector.confirmation_count > 0 ? 'Данные ' + selectedSector.confirmation_count + ' участников' : 'Пока нет отчётов'}{selectedSector.last_updated ? ' · обновлено в ' + new Date(selectedSector.last_updated).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : ''}</span>
+                <span className="beach-photo-updated">{selectedSector.exact_confirmation_count > 0 ? formatPeopleCount(selectedSector.exact_confirmation_count) : 'Пока нет подтверждений текущего состояния'}{formatTime(selectedSector.last_exact_confirmation_at) ? ' · последнее подтверждение в ' + formatTime(selectedSector.last_exact_confirmation_at) : ''}</span>
               </div>
               <div className="beach-weather-summary" aria-label={sectorWeather ? `Температура воздуха ${sectorWeather.temperature} градусов` : 'Погода загружается или временно недоступна'}>
                 <span className="beach-weather-icon" aria-hidden="true">{sectorWeather ? <WeatherIcon code={sectorWeather.weatherCode} /> : <span className="weather-loading-mark" />}</span>
                 <span className="beach-weather-reading">
                   <strong>{sectorWeather ? `${sectorWeather.temperature}°` : '—°'}</strong>
-                  {!sectorWeather && <small>{weatherLoading ? 'Загрузка погоды' : 'Погода недоступна'}</small>}
+                  <small>{sectorWeather ? getWeatherDescription(sectorWeather.weatherCode) : weatherLoading ? 'Загрузка погоды' : 'Погода недоступна'}</small>
                 </span>
               </div>
             </div>
+            {selectedSector.latest_observation_differs && (
+              <section className="latest-observation" aria-label="Новое наблюдение">
+                <div className="latest-observation-heading">
+                  <strong>Новое наблюдение</strong>
+                  {formatTime(selectedSector.latest_observation_at) && <small>{formatTime(selectedSector.latest_observation_at)}</small>}
+                </div>
+                <p>
+                  Водоросли: {getConditionLabel('algae', selectedSector.latest_observation_algae)}
+                  {' · '}Волны: {getConditionLabel('waves', selectedSector.latest_observation_waves)}
+                  {' · '}Медузы: {getConditionLabel('jellyfish', selectedSector.latest_observation_jellyfish)}
+                </p>
+              </section>
+            )}
             <div className="sector-condition-heading">
               <div>
                 <h3>Состояние пляжа</h3>
