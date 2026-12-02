@@ -1365,9 +1365,18 @@ function App() {
                 { key: 'waves', title: 'Волны', value: selectedSector.waves, options: { none: 'Нет', medium: 'Средние', high: 'Большие' } },
                 { key: 'jellyfish', title: 'Медузы', value: selectedSector.jellyfish, options: { none: 'Нет', low: 'Мало', high: 'Много' } },
               ] as const).map(item => (
-                <div className="condition-summary-card" key={item.key}>
+                <div className={`condition-summary-card condition-summary-${item.key}`} key={item.key}>
+                  <span className="condition-summary-icon" aria-hidden="true">
+                    {item.key === 'algae' ? (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 3.5C12 3.5 5 7 5 14a6.5 6.5 0 0 0 6.5 6.5C18.5 20.5 20.5 12 20.5 3.5Z"/><path d="M3.5 21c3-5 7-8 12-11"/></svg>
+                    ) : item.key === 'waves' ? (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 9c2.4 0 2.4-2 4.8-2s2.4 2 4.8 2 2.4-2 4.8-2 2.4 2 4.8 2"/><path d="M2.5 15c2.4 0 2.4-2 4.8-2s2.4 2 4.8 2 2.4-2 4.8-2 2.4 2 4.8 2"/><path d="M5 19h14"/></svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3.5c-4.1 0-7 3.2-7 7.1 0 2.3 1 4.2 2.6 5.4 1.3 1 2.9 1.5 4.4 1.5s3.1-.5 4.4-1.5c1.6-1.2 2.6-3.1 2.6-5.4 0-3.9-2.9-7.1-7-7.1Z"/><path d="m8 17.2-1 3M12 17.7v3.8M16 17.2l1 3M8 7.5c1.3 1 2.1 1.1 4 .3s2.7-.7 4 0"/></svg>
+                    )}
+                  </span>
                   <strong>{item.title}</strong>
-                  <span>{item.value ? item.options[item.value as keyof typeof item.options] : 'Нет данных'}</span>
+                  <span className="condition-summary-value">{item.value ? item.options[item.value as keyof typeof item.options] : 'Нет данных'}</span>
                 </div>
               ))}
             </div>
