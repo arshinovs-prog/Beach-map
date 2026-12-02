@@ -3589,3 +3589,14 @@ button:focus-visible,
     padding-right: 8px;
   }
 }
+
+
+/* Remove legacy overlays from the photo itself; keep the glass-card background layers below it. */
+.sector-panel .beach-photo::before,
+.sector-panel .beach-photo::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
