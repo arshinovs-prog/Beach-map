@@ -1318,22 +1318,27 @@ function App() {
               style={{ backgroundImage: `url("${getBeachPhotoPath(selectedSector)}")` }}
             >
               <div className="beach-photo-topline">
-                <div className={'status status-' + selectedSector.status_color}>{getMainStatusText(selectedSector)}</div>
+                <span className="beach-photo-brand">BEACH MAP</span>
                 <button className="close-button" aria-label="Закрыть карточку" onClick={() => handleSelectSector(null)}>×</button>
               </div>
-            </div>
-            <div className="beach-photo-info">
-              <div className="beach-photo-caption">
+              <div className="beach-photo-overlay">
+                <div className={'beach-photo-status status-' + selectedSector.status_color}>{getMainStatusText(selectedSector)}</div>
                 <div className="beach-photo-place"><h2>{selectedSector.name}</h2></div>
                 <span className="beach-photo-type">{selectedSector.beach_type === 'pebble' ? 'Галечный пляж' : 'Песчаный пляж'}{selectedSector.access_name ? ' · ' + selectedSector.access_name : ''}</span>
-                <span className="beach-photo-updated">{selectedSector.exact_confirmation_count > 0 ? formatPeopleCount(selectedSector.exact_confirmation_count) : 'Пока нет подтверждений текущего состояния'}{formatTime(selectedSector.last_exact_confirmation_at) ? ' · последнее подтверждение в ' + formatTime(selectedSector.last_exact_confirmation_at) : ''}</span>
-              </div>
-              <div className="beach-weather-summary" aria-label={sectorWeather ? `Температура воздуха ${sectorWeather.temperature} градусов` : 'Погода загружается или временно недоступна'}>
-                <span className="beach-weather-icon" aria-hidden="true">{sectorWeather ? <WeatherIcon code={sectorWeather.weatherCode} /> : <span className="weather-loading-mark" />}</span>
-                <span className="beach-weather-reading">
-                  <strong>{sectorWeather ? `${sectorWeather.temperature}°` : '—°'}</strong>
-                  <small>{sectorWeather ? getWeatherDescription(sectorWeather.weatherCode) : weatherLoading ? 'Загрузка погоды' : 'Погода недоступна'}</small>
-                </span>
+                <div className="beach-photo-meta">
+                  <div className="beach-weather-summary" aria-label={sectorWeather ? `Температура воздуха ${sectorWeather.temperature} градусов` : 'Погода загружается или временно недоступна'}>
+                    <span className="beach-weather-icon" aria-hidden="true">{sectorWeather ? <WeatherIcon code={sectorWeather.weatherCode} /> : <span className="weather-loading-mark" />}</span>
+                    <span className="beach-weather-reading">
+                      <strong>{sectorWeather ? `${sectorWeather.temperature}°` : '—°'}</strong>
+                      <small>{sectorWeather ? getWeatherDescription(sectorWeather.weatherCode) : weatherLoading ? 'Загрузка погоды' : 'Погода недоступна'}</small>
+                    </span>
+                  </div>
+                  <div className="beach-photo-updated">
+                    <strong>{selectedSector.exact_confirmation_count}</strong>
+                    <span>{selectedSector.exact_confirmation_count > 0 ? formatPeopleCount(selectedSector.exact_confirmation_count) : 'Нет подтверждений'}</span>
+                    {formatTime(selectedSector.last_exact_confirmation_at) && <small>Последнее · {formatTime(selectedSector.last_exact_confirmation_at)}</small>}
+                  </div>
+                </div>
               </div>
             </div>
             {selectedSector.latest_observation_differs && (
