@@ -2862,3 +2862,41 @@ button:focus-visible,
   font-size: 12px;
   font-weight: 750;
 }
+
+
+/* Latest observation — surfaced only when it differs from the aggregate. */
+.latest-observation {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(198, 155, 74, .24);
+  border-radius: 17px;
+  background: rgba(255, 247, 226, .72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .78);
+}
+.latest-observation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.latest-observation-heading strong {
+  color: #76521d;
+  font-size: 13px;
+  font-weight: 850;
+}
+.latest-observation-heading small {
+  color: #92764b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.latest-observation p {
+  margin: 0;
+  color: #6d5a3d;
+  font-size: 12px;
+  line-height: 1.55;
+}
+@media (max-width: 600px) {
+  .latest-observation { padding: 12px 13px; border-radius: 15px; }
+  .latest-observation p { font-size: 11px; }
+}
