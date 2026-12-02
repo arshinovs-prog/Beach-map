@@ -1334,9 +1334,8 @@ function App() {
                     </span>
                   </div>
                   <div className="beach-photo-updated">
-                    <strong>{selectedSector.exact_confirmation_count}</strong>
-                    <span>{selectedSector.exact_confirmation_count > 0 ? formatPeopleCount(selectedSector.exact_confirmation_count) : 'Нет подтверждений'}</span>
-                    {formatTime(selectedSector.last_exact_confirmation_at) && <small>Последнее · {formatTime(selectedSector.last_exact_confirmation_at)}</small>}
+                    <span>{selectedSector.exact_confirmation_count > 0 ? formatPeopleCount(selectedSector.exact_confirmation_count) : 'Пока нет подтверждений текущего состояния'}</span>
+                    {formatTime(selectedSector.last_exact_confirmation_at) && <small>Последнее подтверждение · {formatTime(selectedSector.last_exact_confirmation_at)}</small>}
                   </div>
                 </div>
               </div>
