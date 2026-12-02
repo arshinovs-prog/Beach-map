@@ -3427,3 +3427,73 @@ button:focus-visible,
     padding: 10px 3px;
   }
 }
+
+
+/* Glass card: make the same sea image visibly continue behind the lower panel. */
+.sector-panel-content {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+  background: transparent !important;
+}
+.sector-panel-content::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--sector-photo-url);
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 560px;
+  filter: blur(18px) saturate(125%);
+  opacity: .9;
+  transform: scale(1.025);
+}
+.sector-panel-content::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(218,239,246,.16) 0%,
+    rgba(224,241,247,.34) 34%,
+    rgba(230,244,249,.56) 68%,
+    rgba(235,247,250,.76) 100%
+  );
+}
+.sector-panel-content > * {
+  position: relative;
+  z-index: 2;
+}
+.sector-panel .condition-summary-card {
+  gap: 5px;
+}
+.sector-panel .condition-summary-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 2px;
+  color: #167c91;
+  border-radius: 11px;
+  background: rgba(255,255,255,.52);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+}
+.sector-panel .condition-summary-icon svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+.sector-panel .condition-summary-card strong {
+  color: #174b58;
+  font-size: 11px;
+  font-weight: 750;
+}
+.sector-panel .condition-summary-card .condition-summary-value {
+  color: #12677b;
+  font-size: 13px;
+  font-weight: 850;
+}
