@@ -329,6 +329,30 @@ function App() {
   }
   const [selectedSector, setSelectedSector] =
     useState<Sector | null>(null)
+  const [coordinatesCopied, setCoordinatesCopied] = useState(false)
+
+  const copySectorCoordinates = async (latitude: number, longitude: number) => {
+    const coordinates = `${latitude}, ${longitude}`
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(coordinates)
+      } else {
+        const field = document.createElement('textarea')
+        field.value = coordinates
+        field.style.position = 'fixed'
+        field.style.opacity = '0'
+        document.body.appendChild(field)
+        field.select()
+        const copied = document.execCommand('copy')
+        field.remove()
+        if (!copied) throw new Error('Clipboard copy failed')
+      }
+      setCoordinatesCopied(true)
+      window.setTimeout(() => setCoordinatesCopied(false), 2200)
+    } catch {
+      setCoordinatesCopied(false)
+    }
+  }
   const panelTouchRef = useRef<{ startY: number; startX: number; dragging: boolean; deltaY: number } | null>(null)
 
   // Native non-passive touch listeners let the content scroll normally first,
@@ -1499,10 +1523,10 @@ function App() {
                 <span className="beach-photo-type">{selectedSector.beach_type === 'pebble' ? 'Галечный пляж' : 'Песчаный пляж'}{selectedSector.access_name ? ' · ' + selectedSector.access_name : ''}</span>
                 <a
                   className="beach-route-link"
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${selectedSector.latitude},${selectedSector.longitude}&travelmode=driving`}
+                  href={`https://yandex.ru/maps/?rtext=~${selectedSector.latitude},${selectedSector.longitude}&rtt=auto`}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Построить маршрут до пляжа ${selectedSector.name}`}
+                  aria-label={`Построить маршрут до пляжа ${selectedSector.name} в Яндекс Картах`}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
@@ -1510,6 +1534,19 @@ function App() {
                   </svg>
                   <span>Построить маршрут</span>
                 </a>
+                <button
+                  type="button"
+                  className="beach-coordinates-copy"
+                  onClick={() => void copySectorCoordinates(selectedSector.latitude, selectedSector.longitude)}
+                  aria-label={`Скопировать координаты пляжа ${selectedSector.name}: ${selectedSector.latitude}, ${selectedSector.longitude}`}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+                  </svg>
+                  <span>{coordinatesCopied ? 'Координаты скопированы' : 'Скопировать координаты'}</span>
+                  <small>{selectedSector.latitude.toFixed(6)}, {selectedSector.longitude.toFixed(6)}</small>
+                </button>
                 <div className="beach-photo-meta">
                   <div className="beach-weather-summary" aria-label={sectorWeather ? `Температура воздуха ${sectorWeather.temperature} градусов` : 'Погода загружается или временно недоступна'}>
                     <span className="beach-weather-icon" aria-hidden="true">{sectorWeather ? <WeatherIcon code={sectorWeather.weatherCode} /> : <span className="weather-loading-mark" />}</span>
