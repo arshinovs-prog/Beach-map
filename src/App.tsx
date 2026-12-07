@@ -222,6 +222,66 @@ function App() {
   const mapRef =
     useRef<maplibregl.Map | null>(null)
   const initialMapViewSetRef = useRef(false)
+  const userLocationMarkerRef = useRef<maplibregl.Marker | null>(null)
+  const userLocationButtonRef = useRef<HTMLButtonElement | null>(null)
+
+  const displayUserLocation = (
+    map: maplibregl.Map,
+    longitude: number,
+    latitude: number,
+    moveMap: boolean,
+  ) => {
+    const markerElement = document.createElement('div')
+    markerElement.className = 'user-location-marker'
+    markerElement.setAttribute('aria-label', 'Ваше местоположение')
+    markerElement.innerHTML = '<span></span>'
+    if (userLocationMarkerRef.current) userLocationMarkerRef.current.remove()
+    userLocationMarkerRef.current = new maplibregl.Marker({
+      element: markerElement,
+      anchor: 'center',
+    }).setLngLat([longitude, latitude]).addTo(map)
+
+    if (moveMap) {
+      map.flyTo({
+        center: [longitude, latitude],
+        zoom: Math.max(map.getZoom(), 14),
+        duration: 900,
+      })
+    }
+    if (userLocationButtonRef.current) {
+      userLocationButtonRef.current.title = 'Ваше местоположение'
+      userLocationButtonRef.current.setAttribute('aria-label', 'Ваше местоположение')
+      userLocationButtonRef.current.classList.remove('is-locating')
+    }
+  }
+
+  const requestUserLocation = (map: maplibregl.Map) => {
+    if (!navigator.geolocation) {
+      if (userLocationButtonRef.current) userLocationButtonRef.current.title = 'Геолокация не поддерживается браузером'
+      return
+    }
+    if (userLocationButtonRef.current) {
+      userLocationButtonRef.current.classList.add('is-locating')
+      userLocationButtonRef.current.title = 'Определяем местоположение…'
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => displayUserLocation(
+        map,
+        position.coords.longitude,
+        position.coords.latitude,
+        true,
+      ),
+      (error) => {
+        if (userLocationButtonRef.current) {
+          userLocationButtonRef.current.classList.remove('is-locating')
+          userLocationButtonRef.current.title = error.code === error.PERMISSION_DENIED
+            ? 'Разрешите доступ к местоположению в настройках браузера'
+            : 'Не удалось определить местоположение. Попробуйте ещё раз'
+        }
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 },
+    )
+  }
 
   const sectorsRef =
     useRef<Sector[]>([])
@@ -633,6 +693,27 @@ function App() {
       'top-right'
     )
 
+    const userLocationControl: maplibregl.IControl = {
+      onAdd: (controlMap) => {
+        const container = document.createElement('div')
+        container.className = 'maplibregl-ctrl maplibregl-ctrl-user-location'
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'user-location-control-button'
+        button.title = 'Моё местоположение'
+        button.setAttribute('aria-label', 'Определить моё местоположение')
+        button.innerHTML = '<span class="user-location-control-icon" aria-hidden="true"></span>'
+        button.addEventListener('click', () => requestUserLocation(controlMap))
+        userLocationButtonRef.current = button
+        container.appendChild(button)
+        return container
+      },
+      onRemove: () => {
+        userLocationButtonRef.current = null
+      },
+    }
+    map.addControl(userLocationControl, 'top-right')
+
     map.on('load', () => {
       console.log(
         'Карта MapLibre загружена'
@@ -955,6 +1036,34 @@ function App() {
     return () => {
       map.off('load', fitInitialView)
     }
+  }, [savedGeometry])
+
+  // Автоматически показываем точку только если разрешение уже было выдано ранее.
+  // При первом посещении системный запрос не появляется — пользователь сам нажимает кнопку.
+  useEffect(() => {
+    if (!savedGeometry.length || !navigator.geolocation || !navigator.permissions?.query) return
+    let cancelled = false
+    navigator.permissions.query({ name: 'geolocation' }).then((permission) => {
+      if (cancelled || permission.state !== 'granted') return
+      navigator.geolocation.getCurrentPosition((position) => {
+        if (cancelled) return
+        const map = mapRef.current
+        if (!map) return
+        const coordinates: [number, number] = [
+          position.coords.longitude,
+          position.coords.latitude,
+        ]
+        // Не уводим карту Beach Map далеко от пляжей, если пользователь находится в другом регионе.
+        if (map.getBounds().contains(coordinates)) {
+          displayUserLocation(map, coordinates[0], coordinates[1], false)
+        }
+      }, () => undefined, {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 60000,
+      })
+    }).catch(() => undefined)
+    return () => { cancelled = true }
   }, [savedGeometry])
 
   useEffect(() => {
