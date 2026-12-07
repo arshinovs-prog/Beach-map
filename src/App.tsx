@@ -1497,6 +1497,19 @@ function App() {
               <div className="beach-photo-overlay">
                 <div className="beach-photo-place"><h2>{selectedSector.name}</h2></div>
                 <span className="beach-photo-type">{selectedSector.beach_type === 'pebble' ? 'Галечный пляж' : 'Песчаный пляж'}{selectedSector.access_name ? ' · ' + selectedSector.access_name : ''}</span>
+                <a
+                  className="beach-route-link"
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${selectedSector.latitude},${selectedSector.longitude}&travelmode=driving`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Построить маршрут до пляжа ${selectedSector.name}`}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <span>Построить маршрут</span>
+                </a>
                 <div className="beach-photo-meta">
                   <div className="beach-weather-summary" aria-label={sectorWeather ? `Температура воздуха ${sectorWeather.temperature} градусов` : 'Погода загружается или временно недоступна'}>
                     <span className="beach-weather-icon" aria-hidden="true">{sectorWeather ? <WeatherIcon code={sectorWeather.weatherCode} /> : <span className="weather-loading-mark" />}</span>
@@ -1560,10 +1573,6 @@ function App() {
             </div>
             {cooldownUntil && <p className="cooldown-message">{'Новый отчёт можно отправить через ' + (cooldownText || '5:00') + '.'}</p>}
             {reportMessage && <p className="report-message" role="status">{reportMessage}</p>}
-            <section className="sector-extra-section">
-              <div className="sector-section-heading"><h3>Как добраться</h3><small>Маршрут</small></div>
-              <button type="button" className="sector-route-placeholder" disabled><span aria-hidden="true">↗</span><span><strong>Построить маршрут</strong><small>Скоро появится</small></span></button>
-            </section>
             <section className="sector-extra-section sector-gallery-placeholder">
               <div className="sector-section-heading"><h3>Фото посетителей</h3><small>Галерея</small></div>
               <div className="sector-gallery-empty"><span aria-hidden="true">▧</span><p>Здесь появятся фотографии этого участка пляжа</p></div>
