@@ -4015,3 +4015,15 @@ button:focus-visible,
   .footer.filters-open { width:calc(100vw - 24px) !important; }
   .footer.filters-open .footer-status-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+.footer:not(.filters-open) .finder-message {
+  width: min(420px, calc(100vw - 28px));
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 14px;
+  background: rgba(248,253,253,.88);
+  box-shadow: 0 6px 18px rgba(21,73,91,.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
