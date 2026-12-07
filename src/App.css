@@ -3628,3 +3628,75 @@ button:focus-visible,
   transform-origin: center center !important;
   background-position: center bottom !important;
 }
+
+
+/* FINAL FIX: align the mirrored blur directly below the visible photo.
+   The previous layer covered the full card, so its flipped image was stretched
+   across all content and the shoreline could never meet at the seam. */
+.sector-panel-content {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: var(--color-surface, #f3f8f8) !important;
+}
+.sector-panel-content::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  top: clamp(210px, 29vh, 270px) !important;
+  right: -18px !important;
+  left: -18px !important;
+  height: clamp(210px, 29vh, 270px) !important;
+  bottom: auto !important;
+  inset-inline: -18px !important;
+  pointer-events: none !important;
+  background-image: var(--sector-photo-url) !important;
+  background-repeat: no-repeat !important;
+  background-size: auto 112% !important;
+  background-position: center bottom !important;
+  filter: blur(22px) saturate(125%) !important;
+  opacity: .78 !important;
+  transform: scaleY(-1) scaleX(1.04) !important;
+  transform-origin: center center !important;
+}
+.sector-panel-content::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: clamp(210px, 29vh, 270px) 0 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(235,247,250,.10) 0%,
+    rgba(235,247,250,.34) 38%,
+    rgba(243,248,248,.88) 100%
+  ) !important;
+}
+.sector-panel-content > * {
+  position: relative !important;
+  z-index: 2 !important;
+}
+@media (min-width: 900px) {
+  .sector-panel-content::before {
+    top: clamp(230px, 31vh, 300px) !important;
+    height: clamp(230px, 31vh, 300px) !important;
+    right: -18px !important;
+    left: -18px !important;
+  }
+  .sector-panel-content::after {
+    inset: clamp(230px, 31vh, 300px) 0 0 !important;
+  }
+}
+@media (max-width: 600px) {
+  .sector-panel-content::before {
+    top: 218px !important;
+    height: 218px !important;
+    right: -15px !important;
+    left: -15px !important;
+  }
+  .sector-panel-content::after {
+    inset: 218px 0 0 !important;
+  }
+}
