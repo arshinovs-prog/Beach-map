@@ -1355,7 +1355,6 @@ function App() {
             <div className="sector-condition-heading">
               <div>
                 <h3>Состояние пляжа</h3>
-                <span>По сообщениям посетителей</span>
               </div>
               <small>Нажмите «Изменить состояние», чтобы отправить свой отчёт</small>
             </div>
