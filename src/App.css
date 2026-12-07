@@ -3619,3 +3619,12 @@ button:focus-visible,
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
+
+
+/* Mirror the blurred continuation vertically: shoreline starts at the seam,
+   then the sea tones flow downward instead of repeating sea-to-sand. */
+.sector-panel-content::before {
+  transform: scaleY(-1) scale(1.02) !important;
+  transform-origin: center center !important;
+  background-position: center bottom !important;
+}
