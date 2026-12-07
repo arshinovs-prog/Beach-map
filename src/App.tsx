@@ -693,9 +693,11 @@ function App() {
       'top-right'
     )
 
-    const userLocationControl: maplibregl.IControl = {
-      onAdd: (controlMap) => {
+    let userLocationControlContainer: HTMLElement | null = null
+    const userLocationControl = {
+      onAdd: (controlMap: maplibregl.Map) => {
         const container = document.createElement('div')
+        userLocationControlContainer = container
         container.className = 'maplibregl-ctrl maplibregl-ctrl-user-location'
         const button = document.createElement('button')
         button.type = 'button'
@@ -709,6 +711,8 @@ function App() {
         return container
       },
       onRemove: () => {
+        userLocationControlContainer?.remove()
+        userLocationControlContainer = null
         userLocationButtonRef.current = null
       },
     }
@@ -893,8 +897,9 @@ function App() {
      */
 
     return () => {
+      userLocationMarkerRef.current?.remove()
+      userLocationMarkerRef.current = null
       map.remove()
-
       mapRef.current = null
     }
   }, [])
