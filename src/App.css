@@ -3862,3 +3862,79 @@ button:focus-visible,
   .sector-panel .beach-photo-updated span { font-size: 10px !important; }
   .sector-panel .beach-photo-updated small { font-size: 9px !important; }
 }
+
+
+/* Filter dock: keep both actions together in one glass surface in every state. */
+.footer .filter-actions,
+.footer.filters-open .filter-actions,
+.footer:not(.filters-open) .filter-actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: min(360px, calc(100vw - 40px)) !important;
+  box-sizing: border-box;
+  padding: 5px !important;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  border-radius: 999px !important;
+  background: rgba(235,249,250,.62) !important;
+  box-shadow: 0 8px 26px rgba(24,83,101,.15), inset 0 1px 0 rgba(255,255,255,.82) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+  backdrop-filter: blur(20px) saturate(165%) !important;
+}
+.footer .filter-toggle,
+.footer:not(.filters-open) .filter-toggle,
+.footer.filters-open .filter-toggle {
+  display: inline-flex !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: #15596a !important;
+  box-shadow: none !important;
+  white-space: nowrap;
+}
+.footer .filter-reset,
+.footer:not(.filters-open) .filter-reset,
+.footer.filters-open .filter-reset {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 46px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(21,89,106,.16) !important;
+  border-radius: 0 999px 999px 0 !important;
+  background: transparent !important;
+  color: #a64f46 !important;
+  box-shadow: none !important;
+  white-space: nowrap;
+}
+.footer .filter-reset:disabled {
+  opacity: .38 !important;
+  cursor: default;
+}
+.footer .filter-reset:hover:not(:disabled) {
+  background: rgba(255,255,255,.22) !important;
+  transform: none !important;
+}
+@media (max-width: 600px) {
+  .footer .filter-actions,
+  .footer:not(.filters-open) .filter-actions,
+  .footer.filters-open .filter-actions {
+    width: min(360px, calc(100vw - 40px)) !important;
+  }
+  .footer .filter-toggle,
+  .footer .filter-reset {
+    min-height: 46px !important;
+    font-size: 12px !important;
+  }
+}
