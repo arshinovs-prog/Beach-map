@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
@@ -1552,7 +1553,7 @@ function App() {
                 </div>
               </div>
             </div>
-            {routeOptionsOpen && (
+            {routeOptionsOpen && createPortal(
               <div className="route-options-backdrop" role="presentation" onClick={() => setRouteOptionsOpen(false)}>
                 <section className="route-options-dialog" role="dialog" aria-modal="true" aria-labelledby="route-options-title" onClick={event => event.stopPropagation()}>
                   <button type="button" className="route-options-close" aria-label="Закрыть" onClick={() => setRouteOptionsOpen(false)}>×</button>
@@ -1576,7 +1577,8 @@ function App() {
                   </button>
                   <small>{selectedSector.latitude.toFixed(6)}, {selectedSector.longitude.toFixed(6)}</small>
                 </section>
-              </div>
+              </div>,
+              document.body
             )}
             {selectedSector.latest_observation_differs && (
               <section className="latest-observation" aria-label="Новое наблюдение">
