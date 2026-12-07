@@ -3700,3 +3700,57 @@ button:focus-visible,
     inset: 218px 0 0 !important;
   }
 }
+
+
+/* GLASS CARD CONTINUATION — keep the mirrored beach image behind the entire
+   lower card and restore a true frosted-glass layer without blurring content. */
+.sector-panel-content {
+  background: transparent !important;
+}
+.sector-panel-content::before {
+  top: clamp(210px, 29vh, 270px) !important;
+  right: -18px !important;
+  bottom: 0 !important;
+  left: -18px !important;
+  height: auto !important;
+  background-size: 100% 100% !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  filter: blur(22px) saturate(130%) !important;
+  opacity: .84 !important;
+  transform: scaleY(-1) scaleX(1.04) !important;
+  transform-origin: center center !important;
+}
+.sector-panel-content::after {
+  top: clamp(210px, 29vh, 270px) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(225,243,248,.22) 0%,
+    rgba(230,245,249,.30) 38%,
+    rgba(237,248,250,.42) 100%
+  ) !important;
+  border-top: 1px solid rgba(255,255,255,.34);
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+}
+@media (min-width: 900px) {
+  .sector-panel-content::before,
+  .sector-panel-content::after {
+    top: clamp(230px, 31vh, 300px) !important;
+  }
+}
+@media (max-width: 600px) {
+  .sector-panel-content::before,
+  .sector-panel-content::after {
+    top: 218px !important;
+    right: -15px !important;
+    left: -15px !important;
+  }
+  .sector-panel-content::after {
+    right: 0 !important;
+    left: 0 !important;
+  }
+}
