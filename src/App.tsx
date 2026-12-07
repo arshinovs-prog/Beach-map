@@ -291,6 +291,8 @@ function App() {
   const [surfaceFilter, setSurfaceFilter] = useState<'all' | 'sand' | 'pebble'>('all')
   const [statusFilters, setStatusFilters] = useState<Array<'green' | 'yellow' | 'red' | 'gray'>>(['green','yellow','red','gray'])
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [searchBusy, setSearchBusy] = useState(false)
+  const [searchMessage, setSearchMessage] = useState('')
   const filtersOpenRef = useRef(false)
   const filterDragRef = useRef<{ pointerId: number; startY: number; deltaY: number } | null>(null)
   useEffect(() => { filtersOpenRef.current = filtersOpen }, [filtersOpen])
@@ -483,6 +485,63 @@ function App() {
     setStatusFilters(['green', 'yellow', 'red', 'gray'])
   }
   const visibleSectors = sectors.filter(sector => (surfaceFilter === 'all' || sector.beach_type === surfaceFilter) && statusFilters.includes(sector.status_color))
+
+  const findNearestBeach = (useConditions: boolean) => {
+    const map = mapRef.current
+    if (!map) return
+    if (!navigator.geolocation) {
+      setSearchMessage('Ваш браузер не поддерживает определение местоположения.')
+      return
+    }
+
+    const candidates = (useConditions ? visibleSectors : sectors).filter(sector =>
+      Number.isFinite(sector.latitude) &&
+      Number.isFinite(sector.longitude) &&
+      (sector.latitude !== 0 || sector.longitude !== 0)
+    )
+    if (!candidates.length) {
+      setSearchMessage(useConditions
+        ? 'Нет пляжей с выбранными условиями. Попробуйте изменить параметры поиска.'
+        : 'Пока нет секторов с координатами для поиска.')
+      return
+    }
+
+    setSearchBusy(true)
+    setSearchMessage('Определяем ваше местоположение…')
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        const toRadians = (degrees: number) => degrees * Math.PI / 180
+        const distanceKm = (sector: Sector) => {
+          const lat1 = toRadians(position.coords.latitude)
+          const lat2 = toRadians(sector.latitude)
+          const deltaLat = toRadians(sector.latitude - position.coords.latitude)
+          const deltaLon = toRadians(sector.longitude - position.coords.longitude)
+          const a = Math.sin(deltaLat / 2) ** 2 +
+            Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon / 2) ** 2
+          return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+        }
+        const nearest = candidates
+          .map(sector => ({ sector, distance: distanceKm(sector) }))
+          .sort((a, b) => a.distance - b.distance)[0]
+        if (!nearest) {
+          setSearchMessage('Не удалось найти подходящий пляж.')
+          setSearchBusy(false)
+          return
+        }
+        displayUserLocation(map, position.coords.longitude, position.coords.latitude, false)
+        setSearchMessage('')
+        setSearchBusy(false)
+        handleSelectSector(nearest.sector)
+      },
+      error => {
+        setSearchBusy(false)
+        setSearchMessage(error.code === error.PERMISSION_DENIED
+          ? 'Разрешите доступ к геолокации, чтобы найти ближайший пляж.'
+          : 'Не удалось определить местоположение. Попробуйте ещё раз.')
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 },
+    )
+  }
 
 
   const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin'
@@ -1548,26 +1607,44 @@ function App() {
           </section>
         </div>
       )}
-      {!selectedSector && <footer className={filtersOpen ? 'footer filters-open' : 'footer'}>
-        {filtersOpen && <><div className="filter-drag-handle" onPointerDown={handleFilterDragStart} onPointerMove={handleFilterDragMove} onPointerUp={handleFilterDragEnd} onPointerCancel={handleFilterDragEnd} role="button" aria-label="Потяните вниз, чтобы закрыть фильтр"><span /></div><div className="footer-legend">
-          <div className="footer-status-filters">
-            <button type="button" aria-pressed={statusFilters.length === 4} className={statusFilters.length === 4 ? 'footer-filter footer-filter-all active' : 'footer-filter footer-filter-all'} onClick={() => setStatusFilters(['green','yellow','red','gray'])}>Все</button>
-            {([{value:'green',label:'Отличные'},{value:'yellow',label:'Средние'},{value:'red',label:'Плохие'},{value:'gray',label:'Нет данных'}] as const).map(item => <button key={item.value} type="button" aria-pressed={statusFilters.includes(item.value)} className={statusFilters.includes(item.value) ? 'footer-filter active' : 'footer-filter'} onClick={() => setStatusFilters(current => current.length === 4 ? [item.value] : current.includes(item.value) ? (current.length === 1 ? ['green','yellow','red','gray'] : current.filter(value => value !== item.value)) : [...current,item.value])}><span className={'status-dot status-dot-' + item.value} aria-hidden="true" />{item.label}</button>)}
-          </div>
-          <div className="footer-surfaces">{([{value:'all',label:'Все пляжи'},{value:'sand',label:'Песок'},{value:'pebble',label:'Галька'}] as const).map(item => <button key={item.value} type="button" aria-pressed={surfaceFilter===item.value} className={surfaceFilter===item.value?'active':''} onClick={() => setSurfaceFilter(item.value)}>{item.label}</button>)}</div>
-          <small className={visibleSectors.length === 0 ? 'filter-results empty' : 'filter-results'}>{visibleSectors.length === 0 ? 'Подходящих пляжей нет' : `Найдено пляжей: ${visibleSectors.length}`}</small>
-        </div></>}
-        {!filtersOpen && hasActiveFilters && <div className={visibleSectors.length === 0 ? 'filter-result-banner empty' : 'filter-result-banner'}>{visibleSectors.length === 0 ? 'Подходящих пляжей нет' : `Найдено пляжей: ${visibleSectors.length}`}</div>}
-        <div className="filter-actions">
-          <button type="button" className="filter-toggle" aria-label={filtersOpen ? 'Скрыть фильтры' : 'Открыть фильтры'} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(open => !open)}>
-            <svg className="filter-toggle-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
-            <span>{filtersOpen ? 'Скрыть фильтры' : 'Фильтры'}</span>
-            {hasActiveFilters && <span className="filter-active-indicator" aria-label="Фильтры активны" />}
-            <svg className="filter-toggle-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d={filtersOpen ? "m4 6 4 4 4-4" : "m4 10 4-4 4 4"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </button>
-          <button type="button" className="filter-reset" onClick={resetFilters} disabled={!hasActiveFilters}>Сбросить</button>
-        </div>
-      </footer>}
+
+      {!selectedSector && (
+        <footer className={filtersOpen ? 'footer filters-open' : 'footer'}>
+          {filtersOpen && (
+            <>
+              <div className="filter-drag-handle" onPointerDown={handleFilterDragStart} onPointerMove={handleFilterDragMove} onPointerUp={handleFilterDragEnd} onPointerCancel={handleFilterDragEnd} role="button" aria-label="Потяните вниз, чтобы закрыть подбор пляжа"><span /></div>
+              <div className="beach-finder-heading">
+                <strong>Найти подходящий пляж</strong>
+                <span>Выберите тип пляжа и состояние моря</span>
+              </div>
+              <div className="footer-legend">
+                <div className="footer-status-filters">
+                  <button type="button" aria-pressed={statusFilters.length === 4} className={statusFilters.length === 4 ? 'footer-filter footer-filter-all active' : 'footer-filter footer-filter-all'} onClick={() => setStatusFilters(['green','yellow','red','gray'])}>Все состояния</button>
+                  {([{value:'green',label:'Отличные'},{value:'yellow',label:'Средние'},{value:'red',label:'Плохие'},{value:'gray',label:'Нет данных'}] as const).map(item => <button key={item.value} type="button" aria-pressed={statusFilters.includes(item.value)} className={statusFilters.includes(item.value) ? 'footer-filter active' : 'footer-filter'} onClick={() => setStatusFilters(current => current.length === 4 ? [item.value] : current.includes(item.value) ? (current.length === 1 ? ['green','yellow','red','gray'] : current.filter(value => value !== item.value)) : [...current,item.value])}><span className={'status-dot status-dot-' + item.value} aria-hidden="true" />{item.label}</button>)}
+                </div>
+                <div className="footer-surfaces">{([{value:'all',label:'Любой тип'},{value:'sand',label:'Песок'},{value:'pebble',label:'Галька'}] as const).map(item => <button key={item.value} type="button" aria-pressed={surfaceFilter===item.value} className={surfaceFilter===item.value?'active':''} onClick={() => setSurfaceFilter(item.value)}>{item.label}</button>)}</div>
+                <small className={visibleSectors.length === 0 ? 'filter-results empty' : 'filter-results'}>{visibleSectors.length === 0 ? 'Нет пляжей с такими условиями' : `Подходящих пляжей: ${visibleSectors.length}`}</small>
+              </div>
+              <div className="finder-search-actions">
+                <button type="button" className="finder-primary" onClick={() => findNearestBeach(true)} disabled={searchBusy || visibleSectors.length === 0}>{searchBusy ? 'Ищем…' : 'Найти ближайший подходящий пляж'}</button>
+                {hasActiveFilters && <button type="button" className="finder-secondary" onClick={() => findNearestBeach(false)} disabled={searchBusy}>Найти ближайший без ограничений</button>}
+                <button type="button" className="finder-reset" onClick={resetFilters} disabled={!hasActiveFilters}>Сбросить условия</button>
+              </div>
+            </>
+          )}
+          {!filtersOpen && (
+            <div className="finder-compact-actions">
+              <button type="button" className="finder-nearest-button" onClick={() => findNearestBeach(false)} disabled={searchBusy}>{searchBusy ? 'Ищем пляж…' : 'Ближайший пляж'}</button>
+              <button type="button" className="finder-open-button" onClick={() => { setSearchMessage(''); setFiltersOpen(true) }} aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+                <span>Подобрать пляж</span>
+                {hasActiveFilters && <i aria-label="Условия выбраны" />}
+              </button>
+            </div>
+          )}
+          {searchMessage && <p className="finder-message" role="status">{searchMessage}</p>}
+        </footer>
+      )}
 
     </div>
   )
