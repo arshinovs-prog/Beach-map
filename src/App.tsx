@@ -330,6 +330,8 @@ function App() {
   }
   const [selectedSector, setSelectedSector] =
     useState<Sector | null>(null)
+  const selectedSectorRef = useRef<Sector | null>(null)
+  const previousSelectedSectorRef = useRef<Sector | null>(null)
   const [coordinatesCopied, setCoordinatesCopied] = useState(false)
   const [routeOptionsOpen, setRouteOptionsOpen] = useState(false)
 
@@ -639,12 +641,22 @@ function App() {
   const [cooldownText, setCooldownText] = useState('')
   useEffect(() => {
     const map = mapRef.current
-    if (!selectedSector || !map) return
-    // Подбираем масштаб по границам самого сектора, чтобы он целиком
-    // помещался в свободной области карты над карточкой.
-    const features = map.querySourceFeatures('saved-polygons')
-    const feature = features.find(item => Number(item.properties?.sector_id) === selectedSector.sector_id)
-    if (feature?.geometry) {
+    if (!map) return
+
+    const previousSector = previousSelectedSectorRef.current
+    if (selectedSector) {
+      // Карточка открыта: блокируем перемещение карты, оставляя возможность
+      // коснуться её и закрыть карточку через общий обработчик click.
+      map.dragPan.disable()
+      map.dragRotate.disable()
+      map.touchZoomRotate.disable()
+      map.scrollZoom.disable()
+      map.doubleClickZoom.disable()
+      map.boxZoom.disable()
+      map.keyboard.disable()
+
+      const savedSector = savedGeometry.find(item => Number(item.id) === selectedSector.sector_id)
+      const geometry = savedSector ? parsePolygonOrMultiPolygon(savedSector.geometry) : null
       const bounds = new maplibregl.LngLatBounds()
       const addCoordinates = (value: unknown): void => {
         if (Array.isArray(value) && typeof value[0] === 'number' && typeof value[1] === 'number') {
@@ -653,21 +665,42 @@ function App() {
           value.forEach(addCoordinates)
         }
       }
-      if (feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon') {
-        addCoordinates(feature.geometry.coordinates)
-      }
+      if (geometry) addCoordinates(geometry.coordinates)
+
       if (!bounds.isEmpty()) {
         const panelHeight = document.querySelector('.sector-panel')?.getBoundingClientRect().height ?? 0
         map.fitBounds(bounds, {
-          padding: { top: 32, bottom: Math.round(panelHeight + 28), left: 36, right: 36 },
-          maxZoom: 14,
+          // Большие боковые отступы показывают соседние сектора,
+          // нижний учитывает карточку и оставляет сектор над фотографией.
+          padding: { top: 54, bottom: Math.round(panelHeight + 48), left: 88, right: 88 },
+          maxZoom: 12.1,
           duration: 850,
         })
+      } else if (selectedSector.latitude && selectedSector.longitude) {
+        map.flyTo({ center: [selectedSector.longitude, selectedSector.latitude], zoom: 12.1, duration: 850 })
       }
-    } else if (selectedSector.latitude && selectedSector.longitude) {
-      map.flyTo({ center: [selectedSector.longitude, selectedSector.latitude], zoom: 12.8, duration: 850 })
+    } else {
+      // Карточка закрыта: возвращаем управление картой и приближаем
+      // последний выбранный сектор до комфортного, но не максимального масштаба.
+      map.dragPan.enable()
+      map.dragRotate.enable()
+      map.touchZoomRotate.enable()
+      map.scrollZoom.enable()
+      map.doubleClickZoom.enable()
+      map.boxZoom.enable()
+      map.keyboard.enable()
+
+      if (previousSector?.latitude && previousSector.longitude) {
+        map.flyTo({
+          center: [previousSector.longitude, previousSector.latitude],
+          zoom: 12.5,
+          duration: 750,
+        })
+      }
     }
-  }, [selectedSector])
+
+    previousSelectedSectorRef.current = selectedSector
+  }, [selectedSector?.sector_id, savedGeometry])
 
   const hasDraftChanges = !!selectedSector && (
     reportAlgae !== (selectedSector.algae ?? 'none') ||
@@ -866,7 +899,7 @@ function App() {
 
       // Клик по полигону открывает карточку состояния сектора.
       const openSectorFromFeature = (feature: maplibregl.MapGeoJSONFeature | undefined) => {
-        if (drawingModeRef.current || !feature) return
+        if (drawingModeRef.current || selectedSectorRef.current || !feature) return
         const id = Number(feature?.properties?.sector_id)
         if (!Number.isFinite(id)) return
         const sector = sectorsRef.current.find((item) => item.sector_id === id)
@@ -922,6 +955,12 @@ function App() {
     })
 
     map.on('click', (event) => {
+      // При открытой карточке любое касание свободной области карты
+      // только закрывает карточку; карта не перемещается.
+      if (!drawingModeRef.current && selectedSectorRef.current) {
+        handleSelectSector(null)
+        return
+      }
       if (!drawingModeRef.current && filtersOpenRef.current) {
         const sectorHits = map.queryRenderedFeatures(event.point, { layers: ['saved-polygons-fill', 'sector-overview-points'] })
         if (sectorHits.length === 0) setFiltersOpen(false)
@@ -1181,6 +1220,7 @@ function App() {
   }, [draftVertices, editorMode])
 
   function handleSelectSector(sector: Sector | null) {
+    selectedSectorRef.current = sector
     setSelectedSector(sector)
     setRouteOptionsOpen(false)
     setReportAlgae(sector?.algae ?? 'none')
