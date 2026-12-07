@@ -1563,7 +1563,7 @@ function App() {
             <svg className="filter-toggle-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
             <span>{filtersOpen ? 'Скрыть фильтры' : 'Фильтры'}</span>
             {hasActiveFilters && <span className="filter-active-indicator" aria-label="Фильтры активны" />}
-            <svg className="filter-toggle-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d={filtersOpen ? "m4 10 4-4 4 4" : "m4 6 4 4 4-4"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <svg className="filter-toggle-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d={filtersOpen ? "m4 6 4 4 4-4" : "m4 10 4-4 4 4"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
           <button type="button" className="filter-reset" onClick={resetFilters} disabled={!hasActiveFilters}>Сбросить</button>
         </div>
