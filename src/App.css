@@ -1048,6 +1048,82 @@ body,
 }
 .maplibregl-ctrl-group button + button { border-top-color: var(--coast-line) !important; }
 
+/* Glass location control */
+.maplibregl-ctrl-user-location {
+  margin-top: 8px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.user-location-control-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 50%;
+  color: #176f91;
+  background: rgba(245,252,255,.68);
+  box-shadow: 0 5px 18px rgba(24,66,82,.16), inset 0 1px 0 rgba(255,255,255,.9);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  backdrop-filter: blur(16px) saturate(155%);
+  cursor: pointer;
+}
+.user-location-control-button:hover { background: rgba(255,255,255,.86); }
+.user-location-control-button:active { transform: scale(.96); }
+.user-location-control-button.is-locating .user-location-control-icon {
+  animation: user-location-pulse 1s ease-in-out infinite;
+}
+.user-location-control-icon {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.user-location-control-icon::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.user-location-control-icon::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background:
+    linear-gradient(currentColor,currentColor) center top / 2px 4px no-repeat,
+    linear-gradient(currentColor,currentColor) center bottom / 2px 4px no-repeat,
+    linear-gradient(currentColor,currentColor) left center / 4px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) right center / 4px 2px no-repeat;
+  opacity: .8;
+}
+.user-location-marker {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(38,142,220,.2);
+  box-shadow: 0 1px 6px rgba(0,0,0,.24);
+}
+.user-location-marker span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #238fe0;
+}
+@keyframes user-location-pulse {
+  50% { opacity: .45; transform: scale(.82); }
+}
+@media (max-width: 600px) {
+  .user-location-control-button { width: 46px; height: 46px; }
+}
+
 /* Filter footer becomes a light floating dock */
 .footer {
   z-index: 18;
