@@ -330,6 +330,7 @@ function App() {
   const [selectedSector, setSelectedSector] =
     useState<Sector | null>(null)
   const [coordinatesCopied, setCoordinatesCopied] = useState(false)
+  const [routeOptionsOpen, setRouteOptionsOpen] = useState(false)
 
   const copySectorCoordinates = async (latitude: number, longitude: number) => {
     const coordinates = `${latitude}, ${longitude}`
@@ -1180,6 +1181,7 @@ function App() {
 
   function handleSelectSector(sector: Sector | null) {
     setSelectedSector(sector)
+    setRouteOptionsOpen(false)
     setReportAlgae(sector?.algae ?? 'none')
     setReportWaves(sector?.waves ?? 'none')
     setReportJellyfish(sector?.jellyfish ?? 'none')
@@ -1519,34 +1521,22 @@ function App() {
                 <button className="close-button" aria-label="Закрыть карточку" onClick={() => handleSelectSector(null)}>×</button>
               </div>
               <div className="beach-photo-overlay">
-                <div className="beach-photo-place"><h2>{selectedSector.name}</h2></div>
+                <div className="beach-photo-place">
+                  <h2>{selectedSector.name}</h2>
+                  <button
+                    type="button"
+                    className="beach-route-icon"
+                    onClick={() => { setCoordinatesCopied(false); setRouteOptionsOpen(true) }}
+                    aria-label="Маршрут и координаты"
+                    title="Маршрут и координаты"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                      <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                  </button>
+                </div>
                 <span className="beach-photo-type">{selectedSector.beach_type === 'pebble' ? 'Галечный пляж' : 'Песчаный пляж'}{selectedSector.access_name ? ' · ' + selectedSector.access_name : ''}</span>
-                <a
-                  className="beach-route-link"
-                  href={`https://yandex.ru/maps/?rtext=~${selectedSector.latitude},${selectedSector.longitude}&rtt=auto`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Построить маршрут до пляжа ${selectedSector.name} в Яндекс Картах`}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                    <circle cx="12" cy="10" r="2.5" />
-                  </svg>
-                  <span>Построить маршрут</span>
-                </a>
-                <button
-                  type="button"
-                  className="beach-coordinates-copy"
-                  onClick={() => void copySectorCoordinates(selectedSector.latitude, selectedSector.longitude)}
-                  aria-label={`Скопировать координаты пляжа ${selectedSector.name}: ${selectedSector.latitude}, ${selectedSector.longitude}`}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="8" y="8" width="12" height="12" rx="2" />
-                    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-                  </svg>
-                  <span>{coordinatesCopied ? 'Координаты скопированы' : 'Скопировать координаты'}</span>
-                  <small>{selectedSector.latitude.toFixed(6)}, {selectedSector.longitude.toFixed(6)}</small>
-                </button>
                 <div className="beach-photo-meta">
                   <div className="beach-weather-summary" aria-label={sectorWeather ? `Температура воздуха ${sectorWeather.temperature} градусов` : 'Погода загружается или временно недоступна'}>
                     <span className="beach-weather-icon" aria-hidden="true">{sectorWeather ? <WeatherIcon code={sectorWeather.weatherCode} /> : <span className="weather-loading-mark" />}</span>
@@ -1562,6 +1552,32 @@ function App() {
                 </div>
               </div>
             </div>
+            {routeOptionsOpen && (
+              <div className="route-options-backdrop" role="presentation" onClick={() => setRouteOptionsOpen(false)}>
+                <section className="route-options-dialog" role="dialog" aria-modal="true" aria-labelledby="route-options-title" onClick={event => event.stopPropagation()}>
+                  <button type="button" className="route-options-close" aria-label="Закрыть" onClick={() => setRouteOptionsOpen(false)}>×</button>
+                  <h3 id="route-options-title">Как добраться</h3>
+                  <p>{selectedSector.name}</p>
+                  <a
+                    className="route-option-button route-option-primary"
+                    href={`https://yandex.ru/maps/?rtext=~${selectedSector.latitude},${selectedSector.longitude}&rtt=auto`}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => setRouteOptionsOpen(false)}
+                  >
+                    <span aria-hidden="true">↗</span> Построить маршрут в Яндекс Картах
+                  </a>
+                  <button
+                    type="button"
+                    className="route-option-button route-option-secondary"
+                    onClick={() => void copySectorCoordinates(selectedSector.latitude, selectedSector.longitude)}
+                  >
+                    <span aria-hidden="true">▢</span> {coordinatesCopied ? 'Координаты скопированы' : 'Скопировать координаты'}
+                  </button>
+                  <small>{selectedSector.latitude.toFixed(6)}, {selectedSector.longitude.toFixed(6)}</small>
+                </section>
+              </div>
+            )}
             {selectedSector.latest_observation_differs && (
               <section className="latest-observation" aria-label="Новое наблюдение">
                 <div className="latest-observation-heading">
