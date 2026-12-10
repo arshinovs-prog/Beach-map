@@ -1539,7 +1539,7 @@ function App() {
       {selectedSector && (
         <div className="sector-panel" role="dialog" aria-label={'Состояние пляжа: ' + selectedSector.name}>
           <div className="sector-panel-scroll">
-            <div className="sector-panel-content" style={{ '--sector-photo-url': `url("${getBeachPhotoPath(selectedSector)}")` } as CSSProperties}>
+            <div className={`sector-panel-content${reportMode === 'edit' ? ' is-report-editing' : ''}`} style={{ '--sector-photo-url': `url("${getBeachPhotoPath(selectedSector)}")` } as CSSProperties}>
           {reportMode === 'view' ? <>
             <div
               className="beach-photo"
