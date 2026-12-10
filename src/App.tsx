@@ -633,7 +633,6 @@ function App() {
   const [reportWaves, setReportWaves] = useState('none')
   const [reportJellyfish, setReportJellyfish] = useState('none')
   const [reportBusy, setReportBusy] = useState(false)
-  const [reviewReportOpen, setReviewReportOpen] = useState(false)
   const [reportMessage, setReportMessage] = useState('')
   const [reportMode, setReportMode] = useState<'view' | 'edit'>('view')
   const [myReport, setMyReport] = useState<{ id: number; algae: string; waves: string; jellyfish: string; created_at: string } | null>(null)
@@ -1295,7 +1294,7 @@ function App() {
 
   async function handleSubmitReport() {
     if (!selectedSector || reportBusy || cooldownUntil) return
-    setReviewReportOpen(false)
+    
     setReportBusy(true); setReportMessage('')
     try {
       const { error } = await supabase.rpc('submit_beach_report', { p_sector_id: selectedSector.sector_id, p_algae: reportAlgae, p_waves: reportWaves, p_jellyfish: reportJellyfish })
@@ -1306,7 +1305,7 @@ function App() {
       }
       await refreshSectorStatuses()
       await loadMySectorActivity(selectedSector.sector_id)
-      setReportMode('view'); setReviewReportOpen(false); setReportMessage('Спасибо за ваш отчёт!')
+      setReportMode('view'); setReportMessage('Спасибо за ваш отчёт!')
     } catch (e) { setReportMessage(e instanceof Error ? e.message : 'Не удалось отправить отчёт.') }
     finally { setReportBusy(false) }
   }
@@ -1661,7 +1660,7 @@ function App() {
               ))}
             </div>
             <div className="sector-actions sector-actions-report">
-              <button type="button" className="report-edit-action report-edit-primary" onClick={() => { setReportMode('edit'); setReportMessage(''); setReviewReportOpen(false) }} disabled={reportBusy || !!cooldownUntil}>
+              <button type="button" className="report-edit-action report-edit-primary" onClick={() => { setReportMode('edit'); setReportMessage('');  }} disabled={reportBusy || !!cooldownUntil}>
                 <span aria-hidden="true">✎</span> Изменить состояние
               </button>
               <button className="report-confirm report-confirm-secondary" onClick={() => void handleConfirmReport()} disabled={reportBusy || hasDraftChanges || !!cooldownUntil}>{reportBusy ? 'Отправляем…' : 'Подтвердить состояние'}</button>
@@ -1673,13 +1672,13 @@ function App() {
               <div className="sector-gallery-empty"><span aria-hidden="true">▧</span><p>Здесь появятся фотографии этого участка пляжа</p></div>
             </section>
           </> : <div className="report-form">
-            <div className="edit-mode-heading"><h3>{myReport ? 'Изменить мой отчёт' : 'Сообщить о состоянии'}</h3><button type="button" className="text-action" onClick={() => { setReportMode('view'); setReportMessage('') }}>Назад</button></div>
-            <p className="report-hint">Как сейчас выглядит море?</p>
-            <div className="report-group"><div className="report-group-title">🌿 Водоросли</div><div className="report-options">{[{value:'none',label:'Нет',icon:'🌊'},{value:'low',label:'Мало',icon:'🌿'},{value:'high',label:'Много',icon:'🌱'}].map(o => <button key={o.value} type="button" className={reportAlgae === o.value ? 'report-option selected' : 'report-option'} aria-pressed={reportAlgae === o.value} onClick={() => setReportAlgae(o.value)}><span className="report-option-image">{o.icon}</span><span>{o.label}</span>{reportAlgae === o.value && <span className="report-option-check">✓</span>}</button>)}</div></div>
-            <div className="report-group"><div className="report-group-title">🌊 Волны</div><div className="report-options">{[{value:'none',label:'Нет',icon:'🏖️'},{value:'medium',label:'Средние',icon:'🌊'},{value:'high',label:'Большие',icon:'🌊'}].map(o => <button key={o.value} type="button" className={reportWaves === o.value ? 'report-option selected' : 'report-option'} aria-pressed={reportWaves === o.value} onClick={() => setReportWaves(o.value)}><span className="report-option-image">{o.icon}</span><span>{o.label}</span>{reportWaves === o.value && <span className="report-option-check">✓</span>}</button>)}</div></div>
-            <div className="report-group"><div className="report-group-title">🪼 Медузы</div><div className="report-options">{[{value:'none',label:'Нет',icon:'🌊'},{value:'low',label:'Мало',icon:'🪼'},{value:'high',label:'Много',icon:'🪼'}].map(o => <button key={o.value} type="button" className={reportJellyfish === o.value ? 'report-option selected' : 'report-option'} aria-pressed={reportJellyfish === o.value} onClick={() => setReportJellyfish(o.value)}><span className="report-option-image">{o.icon}</span><span>{o.label}</span>{reportJellyfish === o.value && <span className="report-option-check">✓</span>}</button>)}</div></div>
-            <button className="report-submit" onClick={() => setReviewReportOpen(true)} disabled={reportBusy || !!cooldownUntil}>{myReport ? 'Проверить изменения' : 'Проверить отчёт'} <span aria-hidden="true">→</span></button>
-            <button type="button" className="report-form-cancel" onClick={() => { setReportMode('view'); setReportMessage(''); setReviewReportOpen(false) }} disabled={reportBusy}>Отмена</button>
+             <div className="edit-mode-heading"><h3>Сообщите, как сейчас на пляже</h3></div>
+
+             <div className="report-group"><div className="report-group-title"><span className="report-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 3.5C12 3.5 5 7 5 14a6.5 6.5 0 0 0 6.5 6.5C18.5 20.5 20.5 12 20.5 3.5Z"/><path d="M3.5 21c3-5 7-8 12-11"/></svg></span>Водоросли / тина</div><div className="report-options">{[{value:"none",label:"Нет"},{value:"low",label:"Немного"},{value:"high",label:"Много"}].map(o => <button key={o.value} type="button" className={reportAlgae === o.value ? "report-option selected" : "report-option"} aria-pressed={reportAlgae === o.value} onClick={() => setReportAlgae(o.value)}>{o.label}</button>)}</div></div>
+             <div className="report-group"><div className="report-group-title"><span className="report-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 9c2.4 0 2.4-2 4.8-2s2.4 2 4.8 2 2.4-2 4.8-2 2.4 2 4.8 2"/><path d="M2.5 15c2.4 0 2.4-2 4.8-2s2.4 2 4.8 2 2.4-2 4.8-2 2.4 2 4.8 2"/><path d="M5 19h14"/></svg></span>Волны</div><div className="report-options">{[{value:"none",label:"Штиль"},{value:"medium",label:"Небольшие"},{value:"high",label:"Большие"}].map(o => <button key={o.value} type="button" className={reportWaves === o.value ? "report-option selected" : "report-option"} aria-pressed={reportWaves === o.value} onClick={() => setReportWaves(o.value)}>{o.label}</button>)}</div></div>
+             <div className="report-group"><div className="report-group-title"><span className="report-group-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3.5c-4.1 0-7 3.2-7 7.1 0 2.3 1 4.2 2.6 5.4 1.3 1 2.9 1.5 4.4 1.5s3.1-.5 4.4-1.5c1.6-1.2 2.6-3.1 2.6-5.4 0-3.9-2.9-7.1-7-7.1Z"/><path d="m8 17.2-1 3M12 17.7v3.8M16 17.2l1 3M8 7.5c1.3 1 2.1 1.1 4 .3s2.7-.7 4 0"/></svg></span>Медузы</div><div className="report-options">{[{value:"none",label:"Нет"},{value:"low",label:"Немного"},{value:"high",label:"Много"}].map(o => <button key={o.value} type="button" className={reportJellyfish === o.value ? "report-option selected" : "report-option"} aria-pressed={reportJellyfish === o.value} onClick={() => setReportJellyfish(o.value)}>{o.label}</button>)}</div></div>
+             <button className="report-submit" onClick={() => void handleSubmitReport()} disabled={reportBusy || !!cooldownUntil}>{reportBusy ? "Отправляем…" : "Отправить отчёт"} <span aria-hidden="true">→</span></button>
+            <button type="button" className="report-form-cancel" onClick={() => { setReportMode('view'); setReportMessage('');  }} disabled={reportBusy}>Отмена</button>
             {cooldownUntil && <p className="cooldown-message">Повторно отправить отчёт можно через {cooldownText || '5:00'}.</p>}
             {reportMessage && <p className="report-message" role="status">{reportMessage}</p>}
           </div>}
@@ -1687,31 +1686,6 @@ function App() {
           </div>
         </div>
       )}
-      {reviewReportOpen && selectedSector && (
-        <div className="report-review-backdrop" role="presentation" onClick={() => setReviewReportOpen(false)}>
-          <section className="report-review-dialog" role="dialog" aria-modal="true" aria-labelledby="report-review-title" onClick={event => event.stopPropagation()}>
-            <h3 id="report-review-title">Проверьте ваш отчёт</h3>
-            <p>Перед отправкой проверьте все три показателя.</p>
-            {([
-              { label: 'Водоросли', value: reportAlgae, original: selectedSector.algae ?? 'none', names: { none: 'Нет водорослей', low: 'Мало водорослей', high: 'Много водорослей' } },
-              { label: 'Волны', value: reportWaves, original: selectedSector.waves ?? 'none', names: { none: 'Нет волн', medium: 'Средние волны', high: 'Большие волны' } },
-              { label: 'Медузы', value: reportJellyfish, original: selectedSector.jellyfish ?? 'none', names: { none: 'Нет медуз', low: 'Мало медуз', high: 'Много медуз' } },
-            ] as const).map(item => (
-              <div className="report-review-row" key={item.label}>
-                <strong>{item.label}</strong>
-                <span>{item.names[item.value as keyof typeof item.names]}</span>
-                <small className={item.value !== item.original ? 'is-changed' : ''}>{item.value !== item.original ? 'Изменено' : 'Без изменений'}</small>
-              </div>
-            ))}
-            <p className="report-review-note">Все три показателя будут отправлены, включая те, которые вы не меняли.</p>
-            <div className="report-review-actions">
-              <button type="button" className="report-review-cancel" onClick={() => setReviewReportOpen(false)}>Отменить</button>
-              <button type="button" className="report-review-confirm" disabled={reportBusy} onClick={() => void handleSubmitReport()}>{reportBusy ? 'Отправляем…' : 'Подтвердить и отправить'}</button>
-            </div>
-          </section>
-        </div>
-      )}
-
       {!selectedSector && (
         <footer className={filtersOpen ? 'footer filters-open' : 'footer'}>
           {filtersOpen && (
