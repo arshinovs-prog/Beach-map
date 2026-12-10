@@ -4391,3 +4391,55 @@ button:focus-visible,
     font-size: 12px;
   }
 }
+
+
+/* Report editing uses the beach photo as one continuous frosted background.
+   The read-only card keeps its existing photo-to-glass seam and positioning. */
+.sector-panel-content.is-report-editing {
+  background: transparent !important;
+}
+.sector-panel-content.is-report-editing::before {
+  top: 0 !important;
+  right: -18px !important;
+  bottom: 0 !important;
+  left: -18px !important;
+  height: auto !important;
+  inset-inline: -18px !important;
+  background-image: var(--sector-photo-url) !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  filter: blur(24px) saturate(118%) !important;
+  opacity: .76 !important;
+  transform: scale(1.04) !important;
+}
+.sector-panel-content.is-report-editing::after {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  inset: 0 !important;
+  border-top: 0 !important;
+  background: linear-gradient(
+    180deg,
+    rgba(226,242,246,.78) 0%,
+    rgba(229,241,239,.70) 48%,
+    rgba(218,242,232,.76) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+  backdrop-filter: blur(16px) saturate(135%) !important;
+}
+@media (max-width: 600px) {
+  .sector-panel-content.is-report-editing::before {
+    top: 0 !important;
+    right: -15px !important;
+    bottom: 0 !important;
+    left: -15px !important;
+  }
+  .sector-panel-content.is-report-editing::after {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+  }
+}
