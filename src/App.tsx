@@ -1627,7 +1627,7 @@ function App() {
               <div>
                 <h3>Состояние пляжа</h3>
               </div>
-              <small>Нажмите «Изменить состояние», чтобы отправить свой отчёт</small>
+              <small>Нажмите «Сообщить об изменениях», чтобы отправить свой отчёт</small>
             </div>
             <div className="condition-selector condition-selector-readonly">
               {([
@@ -1652,7 +1652,7 @@ function App() {
             </div>
             <div className="sector-actions sector-actions-report">
               <button type="button" className="report-edit-action report-edit-primary" onClick={() => { setReportMode('edit'); setReportMessage('');  }} disabled={reportBusy || !!cooldownUntil}>
-                <span aria-hidden="true">✎</span> Изменить состояние
+                <span aria-hidden="true">✎</span> Сообщить об изменениях
               </button>
               <button className="report-confirm report-confirm-secondary" onClick={() => void handleConfirmReport()} disabled={reportBusy || hasDraftChanges || !!cooldownUntil}>{reportBusy ? 'Отправляем…' : 'Подтвердить состояние'}</button>
             </div>
