@@ -4307,3 +4307,87 @@ button:focus-visible,
 .route-options-dialog > small {
   color: #64828a !important;
 }
+
+
+/* Report form: compact horizontal choices, matching the approved reference. */
+.report-form .edit-mode-heading {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+.report-form .edit-mode-heading h3 {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.report-form .report-group {
+  margin-bottom: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.report-form .report-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: #174f5b;
+  font-size: 14px;
+  font-weight: 800;
+}
+.report-form .report-group-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  color: #168b91;
+}
+.report-form .report-group-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.report-form .report-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report-form .report-option {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(22,112,126,.22);
+  border-radius: 999px;
+  background: rgba(255,255,255,.52);
+  color: #315b64;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+}
+.report-form .report-option.selected {
+  border: 1px solid rgba(17,137,139,.68);
+  background: rgba(218,247,240,.72);
+  color: #105c62;
+  box-shadow: 0 0 0 2px rgba(24,145,145,.09), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.report-form .report-submit {
+  margin-top: 8px;
+}
+.report-form .report-submit:disabled {
+  opacity: .58;
+  cursor: wait;
+}
+@media (max-width: 600px) {
+  .report-form .report-option {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
