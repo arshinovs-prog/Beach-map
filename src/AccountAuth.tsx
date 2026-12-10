@@ -9,11 +9,11 @@ function getAuthErrorMessage(error: unknown) {
   const message = error instanceof Error ? error.message : ''
   const normalized = message.toLowerCase()
 
-  if (normalized.includes('already') || normalized.includes('exists') || normalized.includes('identity')) {
-    return 'Этот адрес не удалось привязать к текущей учётной записи. Возможно, он уже используется в другом аккаунте. Автоматического объединения аккаунтов нет.'
-  }
   if (normalized.includes('manual linking') || normalized.includes('manual_linking')) {
     return 'В Supabase ещё не включена настройка Manual Linking. Включите её в Authentication → Sign In / Providers → User Identity Linking и повторите попытку.'
+  }
+  if (normalized.includes('already') || normalized.includes('exists') || normalized.includes('identity')) {
+    return 'Этот адрес не удалось привязать к текущей учётной записи. Возможно, он уже используется в другом аккаунте. Автоматического объединения аккаунтов нет.'
   }
   if (normalized.includes('token') || normalized.includes('otp')) {
     return 'Код не подошёл или срок его действия истёк. Проверьте письмо и попробуйте ещё раз.'
