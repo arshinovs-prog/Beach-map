@@ -3,7 +3,9 @@ import type { FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 
-type AuthStage = 'email' | 'otp' | 'profile'
+type AuthStage = 'email' | 'pending' | 'profile'
+
+const PENDING_EMAIL_LINK_USER_KEY = 'beach-map-pending-email-link-user-id'
 
 function getAuthErrorMessage(error: unknown) {
   const message = error instanceof Error ? error.message : ''
@@ -15,10 +17,26 @@ function getAuthErrorMessage(error: unknown) {
   if (normalized.includes('already') || normalized.includes('exists') || normalized.includes('identity')) {
     return 'Этот адрес не удалось привязать к текущей учётной записи. Возможно, он уже используется в другом аккаунте. Автоматического объединения аккаунтов нет.'
   }
-  if (normalized.includes('token') || normalized.includes('otp')) {
-    return 'Код не подошёл или срок его действия истёк. Проверьте письмо и попробуйте ещё раз.'
+  if (normalized.includes('token') || normalized.includes('otp') || normalized.includes('code verifier')) {
+    return 'Не удалось обработать ссылку подтверждения. Откройте последнее письмо в том же браузере, где начинали регистрацию, или запросите новое письмо.'
   }
   return message || 'Не удалось выполнить действие. Попробуйте ещё раз.'
+}
+
+function getPendingUserId() {
+  try {
+    return window.sessionStorage.getItem(PENDING_EMAIL_LINK_USER_KEY)
+  } catch {
+    return null
+  }
+}
+
+function clearPendingUserId() {
+  try {
+    window.sessionStorage.removeItem(PENDING_EMAIL_LINK_USER_KEY)
+  } catch {
+    // Session storage may be unavailable in restricted browser contexts.
+  }
 }
 
 export default function AccountAuth() {
@@ -26,7 +44,6 @@ export default function AccountAuth() {
   const [isOpen, setIsOpen] = useState(false)
   const [stage, setStage] = useState<AuthStage>('email')
   const [email, setEmail] = useState('')
-  const [otp, setOtp] = useState('')
   const [displayName, setDisplayName] = useState('Пользователь')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -35,20 +52,50 @@ export default function AccountAuth() {
 
   useEffect(() => {
     let active = true
+
+    const applyAuthUser = (nextUser: User | null) => {
+      if (!active) return
+      setUser(nextUser)
+
+      if (!nextUser || nextUser.is_anonymous) {
+        const pendingUserId = getPendingUserId()
+        if (pendingUserId && nextUser?.id === pendingUserId) {
+          setStage('pending')
+          setMessage('Письмо отправлено. Откройте ссылку из письма в этом же браузере. После подтверждения учётная запись обновится автоматически.')
+          setMessageIsError(false)
+        }
+        return
+      }
+
+      const pendingUserId = getPendingUserId()
+      if (pendingUserId) {
+        if (pendingUserId === nextUser.id) {
+          clearPendingUserId()
+          setStage('profile')
+          setMessage('Email подтверждён. Прежняя учётная запись сохранена — ваши отчёты остаются привязаны к ней.')
+          setMessageIsError(false)
+          setProfileLoaded(false)
+        } else {
+          setStage('profile')
+          setMessage('Внимание: после подтверждения обнаружена другая учётная запись. Проверьте её перед продолжением. Автоматическое объединение аккаунтов не выполнялось.')
+          setMessageIsError(true)
+        }
+      } else {
+        setStage('profile')
+      }
+    }
+
     void supabase.auth.getUser().then(({ data, error }) => {
       if (!active) return
       if (error) {
         console.error('Не удалось получить пользователя:', error)
         return
       }
-      setUser(data.user)
+      applyAuthUser(data.user)
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-      if (session?.user && !session.user.is_anonymous) {
-        setStage('profile')
-      }
+      applyAuthUser(session?.user ?? null)
     })
 
     return () => {
@@ -103,56 +150,24 @@ export default function AccountAuth() {
         return
       }
 
+      try {
+        window.sessionStorage.setItem(PENDING_EMAIL_LINK_USER_KEY, currentUser.id)
+      } catch {
+        throw new Error('Браузер заблокировал временное хранилище. Разрешите хранение данных сайта и повторите попытку.')
+      }
+
       const { error } = await supabase.auth.updateUser(
         { email: normalizedEmail },
         { emailRedirectTo: window.location.origin },
       )
-      if (error) throw error
+      if (error) {
+        clearPendingUserId()
+        throw error
+      }
 
       setEmail(normalizedEmail)
-      setStage('otp')
-      setMessage('Письмо отправлено. Введите код из письма. Если вместо кода пришла ссылка, откройте её — адрес подтвердится автоматически.')
-    } catch (error) {
-      showError(error)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function verifyEmailCode(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const token = otp.replace(/\s/g, '')
-    if (!/^\d{6}$/.test(token)) {
-      setMessage('Введите шестизначный код из письма.')
-      setMessageIsError(true)
-      return
-    }
-
-    setBusy(true)
-    setMessage('')
-    setMessageIsError(false)
-    try {
-      const { data: before, error: beforeError } = await supabase.auth.getUser()
-      if (beforeError) throw beforeError
-      if (!before.user?.is_anonymous) {
-        throw new Error('Текущая сессия уже изменилась. Обновите страницу и проверьте состояние аккаунта.')
-      }
-      const originalUserId = before.user.id
-
-      const { data, error } = await supabase.auth.verifyOtp({
-        email,
-        token,
-        type: 'email_change',
-      })
-      if (error) throw error
-      if (!data.user || data.user.id !== originalUserId || data.user.is_anonymous) {
-        throw new Error('Supabase вернул другую учётную запись. Привязка остановлена, автоматическое объединение не выполнялось.')
-      }
-
-      setUser(data.user)
-      setStage('profile')
-      setProfileLoaded(false)
-      setMessage('Email подтверждён. Учётная запись сохранена, ваши прежние отчёты остаются привязаны к ней.')
+      setStage('pending')
+      setMessage('Письмо отправлено. Откройте ссылку из письма в этом же браузере. После подтверждения вернитесь на Beach Map — статус обновится автоматически.')
       setMessageIsError(false)
     } catch (error) {
       showError(error)
@@ -209,6 +224,7 @@ export default function AccountAuth() {
           setMessage('')
           setMessageIsError(false)
           if (isRegistered) setStage('profile')
+          else if (getPendingUserId()) setStage('pending')
           else setStage('email')
         }}
       >
@@ -265,29 +281,18 @@ export default function AccountAuth() {
                     required
                     disabled={busy}
                   />
-                  <button type="submit" disabled={busy || !email.trim()}>{busy ? 'Отправляем…' : 'Получить код на почту'}</button>
+                  <button type="submit" disabled={busy || !email.trim()}>{busy ? 'Отправляем…' : 'Отправить письмо для подтверждения'}</button>
                 </form>
                 <p className="account-auth-footnote">Регистрация необязательна для просмотра карты и отправки обычных отчётов о состоянии пляжа.</p>
               </>
             ) : (
               <>
-                <p className="account-auth-description">Введите шестизначный код, отправленный на <strong>{email}</strong>.</p>
-                <form className="account-auth-form" onSubmit={verifyEmailCode}>
-                  <label htmlFor="account-email-otp">Код из письма</label>
-                  <input
-                    id="account-email-otp"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    value={otp}
-                    onChange={event => setOtp(event.target.value.replace(/[^\d]/g, '').slice(0, 6))}
-                    placeholder="000000"
-                    maxLength={6}
-                    required
-                    disabled={busy}
-                  />
-                  <button type="submit" disabled={busy || otp.length !== 6}>{busy ? 'Проверяем…' : 'Подтвердить email'}</button>
-                </form>
-                <button type="button" className="account-auth-text-button" onClick={() => { setStage('email'); setOtp(''); setMessage('') }} disabled={busy}>Изменить email</button>
+                <p className="account-auth-description">Письмо со ссылкой подтверждения отправлено на <strong>{email || 'указанный адрес'}</strong>.</p>
+                <div className="account-auth-pending">
+                  <p>Откройте письмо и перейдите по ссылке подтверждения в этом же браузере, где открыта карта Beach Map.</p>
+                  <p>После перехода приложение автоматически проверит подтверждение. Закрывать эту вкладку не нужно.</p>
+                </div>
+                <button type="button" className="account-auth-text-button" onClick={() => { setStage('email'); setMessage(''); setEmail('') }} disabled={busy}>Изменить email</button>
               </>
             )}
 
