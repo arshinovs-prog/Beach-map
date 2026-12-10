@@ -4,6 +4,7 @@ import * as maplibregl from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 
 import { supabase } from './lib/supabase'
+import AccountAuth from './AccountAuth'
 import { isBeachMapAdmin, loadActiveSectorGeometries, saveBeachSector, deactivateBeachSector, signInBeachMapAdmin, signOutBeachMapAdmin, type SavedSector } from './lib/beachSectorGeometry'
 import type { Feature, Polygon, Position } from 'geojson'
 
@@ -1517,6 +1518,7 @@ function App() {
           </div>}
         </div>
       )}
+      {!isAdminRoute && <AccountAuth />}
       {!isAdminRoute && (
         <div className="map-brand" aria-label="Beach Map — состояние пляжей сегодня">
           <span className="map-brand-mark" aria-hidden="true">
