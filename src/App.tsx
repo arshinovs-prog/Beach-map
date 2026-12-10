@@ -1252,7 +1252,7 @@ function App() {
   async function loadMySectorActivity(sectorId: number) {
     const { data: authData } = await supabase.auth.getUser()
     const userId = authData.user?.id
-    if (!userId) { setMyReport(null); setCooldownUntil(null); return }
+    if (!userId) { setCooldownUntil(null); return }
     const { data, error } = await supabase.rpc('get_my_sector_activity', { p_sector_id: sectorId })
     if (error) throw error
     const own = data?.[0] ?? null
