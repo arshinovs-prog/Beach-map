@@ -635,7 +635,6 @@ function App() {
   const [reportBusy, setReportBusy] = useState(false)
   const [reportMessage, setReportMessage] = useState('')
   const [reportMode, setReportMode] = useState<'view' | 'edit'>('view')
-  const [myReport, setMyReport] = useState<{ id: number; algae: string; waves: string; jellyfish: string; created_at: string } | null>(null)
   const [cooldownUntil, setCooldownUntil] = useState<number | null>(null)
   const [cooldownText, setCooldownText] = useState('')
   useEffect(() => {
@@ -1227,7 +1226,6 @@ function App() {
     setReportJellyfish(sector?.jellyfish ?? 'none')
     setReportMode('view')
     setReportMessage('')
-    setMyReport(null)
     setCooldownUntil(null)
     setCooldownText('')
     setFiltersOpen(false)
@@ -1258,13 +1256,6 @@ function App() {
     const { data, error } = await supabase.rpc('get_my_sector_activity', { p_sector_id: sectorId })
     if (error) throw error
     const own = data?.[0] ?? null
-    setMyReport(own?.report_id ? {
-      id: Number(own.report_id),
-      algae: own.algae,
-      waves: own.waves,
-      jellyfish: own.jellyfish,
-      created_at: own.created_at,
-    } : null)
     const until = own?.created_at ? new Date(own.created_at).getTime() + 5 * 60 * 1000 : 0
     setCooldownUntil(until > Date.now() ? until : null)
   }
