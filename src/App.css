@@ -4443,3 +4443,49 @@ button:focus-visible,
     left: 0 !important;
   }
 }
+
+
+/* Аккаунт: кнопка и стеклянное окно авторизации */
+.account-auth-trigger {
+  position: absolute;
+  z-index: 40;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(25, 58, 58, .12);
+  border-radius: 15px;
+  background: rgba(255, 254, 250, .92);
+  color: #234b50;
+  box-shadow: 0 5px 22px rgba(25, 58, 58, .10);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  cursor: pointer;
+}
+.account-auth-trigger svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.account-auth-indicator { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #16a36a; box-shadow: 0 0 0 2px #fff; }
+.account-auth-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(18, 38, 42, .32); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.account-auth-dialog { position: relative; width: min(420px, 100%); box-sizing: border-box; padding: 28px 25px 24px; border: 1px solid rgba(255,255,255,.72); border-radius: 23px; background: rgba(250, 253, 250, .96); color: #203d42; box-shadow: 0 22px 70px rgba(18, 38, 42, .24); }
+.account-auth-close { position: absolute; top: 10px; right: 13px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(32,61,66,.07); color: #35565b; font-size: 24px; cursor: pointer; }
+.account-auth-mark { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 12px; border-radius: 14px; background: #e5f2ee; color: #167c70; }
+.account-auth-mark svg { width: 34px; height: 34px; }
+.account-auth-dialog h2 { margin: 0 38px 9px 0; font-size: 21px; line-height: 1.2; }
+.account-auth-description { margin: 0 0 18px; color: #62777a; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.account-auth-description strong { color: #28494d; }
+.account-auth-form { display: flex; flex-direction: column; gap: 9px; }
+.account-auth-form label { color: #38565a; font-size: 13px; font-weight: 700; }
+.account-auth-form input { width: 100%; min-height: 46px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d5e2df; border-radius: 11px; outline: none; background: rgba(255,255,255,.9); color: #203d42; font: inherit; font-size: 15px; }
+.account-auth-form input:focus { border-color: #4a9f91; box-shadow: 0 0 0 3px rgba(74,159,145,.13); }
+.account-auth-form button { min-height: 46px; margin-top: 5px; border: 0; border-radius: 11px; background: linear-gradient(135deg,#177f78,#2b9c8b); color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.account-auth-form button:disabled { opacity: .55; cursor: wait; }
+.account-auth-footnote { margin: 13px 0 0; color: #849397; font-size: 11px; line-height: 1.45; }
+.account-auth-text-button { margin-top: 12px; padding: 6px 0; border: 0; background: transparent; color: #247f78; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.account-auth-message { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #e8f5ee; color: #24654f; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.account-auth-message.is-error { background: #fff0ec; color: #a24735; }
+@media (max-width: 600px) {
+  .account-auth-trigger { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 42px; height: 42px; border-radius: 13px; }
+  .account-auth-dialog { padding: 25px 20px 21px; border-radius: 20px; }
+  .account-auth-dialog h2 { font-size: 19px; }
+}

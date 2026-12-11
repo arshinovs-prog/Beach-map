@@ -6,6 +6,7 @@ on:
       - main
       - feature/anonymous-auth-bootstrap
       - feature/coastal-glass-home
+      - feature/email-otp-auth
   pull_request:
     branches:
       - main
