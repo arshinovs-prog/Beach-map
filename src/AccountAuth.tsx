@@ -233,11 +233,23 @@ export default function AccountAuth() {
     setMessage('')
     setMessageIsError(false)
     try {
-      const { error } = await supabase.from('user_profiles').upsert({
-        user_id: user.id,
-        display_name: name,
-      }, { onConflict: 'user_id' })
-      if (error) throw error
+      // UPDATE only the editable column. The database intentionally does not
+      // grant clients permission to change user_id on an existing profile.
+      const { data: existingProfile, error: updateError } = await supabase
+        .from('user_profiles')
+        .update({ display_name: name })
+        .eq('user_id', user.id)
+        .select('user_id')
+        .maybeSingle()
+      if (updateError) throw updateError
+
+      // Create the profile only when it does not exist yet.
+      if (!existingProfile) {
+        const { error: insertError } = await supabase
+          .from('user_profiles')
+          .insert({ user_id: user.id, display_name: name })
+        if (insertError) throw insertError
+      }
       setDisplayName(name)
       setMessage('Имя профиля сохранено.')
     } catch (error) {
