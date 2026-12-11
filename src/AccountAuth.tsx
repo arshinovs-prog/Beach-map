@@ -4,6 +4,8 @@ import type { User } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 
 type AuthStage = 'email' | 'pending' | 'profile'
+type AuthMode = 'link' | 'login'
+type PendingAction = 'link' | 'login'
 
 const PENDING_EMAIL_LINK_USER_KEY = 'beach-map-pending-email-link-user-id'
 
@@ -15,10 +17,10 @@ function getAuthErrorMessage(error: unknown) {
     return 'В Supabase ещё не включена настройка Manual Linking. Включите её в Authentication → Sign In / Providers → User Identity Linking и повторите попытку.'
   }
   if (normalized.includes('already') || normalized.includes('exists') || normalized.includes('identity')) {
-    return 'Этот адрес не удалось привязать к текущей учётной записи. Возможно, он уже используется в другом аккаунте. Автоматического объединения аккаунтов нет.'
+    return 'Этот адрес уже может быть связан с другой учётной записью. Если у вас уже есть аккаунт, выберите «Войти по email», а не привязку.'
   }
   if (normalized.includes('token') || normalized.includes('otp') || normalized.includes('code verifier')) {
-    return 'Не удалось обработать ссылку подтверждения. Откройте последнее письмо в том же браузере, где начинали регистрацию, или запросите новое письмо.'
+    return 'Не удалось обработать ссылку. Откройте последнее письмо в том же браузере, где запрашивали вход, или запросите новое письмо.'
   }
   return message || 'Не удалось выполнить действие. Попробуйте ещё раз.'
 }
@@ -43,6 +45,8 @@ export default function AccountAuth() {
   const [user, setUser] = useState<User | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [stage, setStage] = useState<AuthStage>('email')
+  const [mode, setMode] = useState<AuthMode>('link')
+  const [pendingAction, setPendingAction] = useState<PendingAction>('link')
   const [email, setEmail] = useState('')
   const [displayName, setDisplayName] = useState('Пользователь')
   const [busy, setBusy] = useState(false)
@@ -61,6 +65,7 @@ export default function AccountAuth() {
         const pendingUserId = getPendingUserId()
         if (pendingUserId && nextUser?.id === pendingUserId) {
           setStage('pending')
+          setPendingAction('link')
           setMessage('Письмо отправлено. Откройте ссылку из письма в этом же браузере. После подтверждения учётная запись обновится автоматически.')
           setMessageIsError(false)
         }
@@ -81,7 +86,12 @@ export default function AccountAuth() {
           setMessageIsError(true)
         }
       } else {
+        // A successful email sign-in restores the existing account and its original UUID.
         setStage('profile')
+        setMode('link')
+        setMessage('Вы вошли в существующую учётную запись.')
+        setMessageIsError(false)
+        setProfileLoaded(false)
       }
     }
 
@@ -166,8 +176,40 @@ export default function AccountAuth() {
       }
 
       setEmail(normalizedEmail)
+      setPendingAction('link')
       setStage('pending')
       setMessage('Письмо отправлено. Откройте ссылку из письма в этом же браузере. После подтверждения вернитесь на Beach Map — статус обновится автоматически.')
+      setMessageIsError(false)
+    } catch (error) {
+      showError(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function requestLoginLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const normalizedEmail = email.trim().toLowerCase()
+    if (!normalizedEmail) return
+
+    setBusy(true)
+    setMessage('')
+    setMessageIsError(false)
+    try {
+      // Do not create a new account here: this flow is only for restoring an existing one.
+      const { error } = await supabase.auth.signInWithOtp({
+        email: normalizedEmail,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: window.location.origin,
+        },
+      })
+      if (error) throw error
+
+      setEmail(normalizedEmail)
+      setPendingAction('login')
+      setStage('pending')
+      setMessage('Если этот email зарегистрирован, мы отправили письмо для входа. Откройте ссылку в этом же браузере, где запросили её.')
       setMessageIsError(false)
     } catch (error) {
       showError(error)
@@ -225,7 +267,10 @@ export default function AccountAuth() {
           setMessageIsError(false)
           if (isRegistered) setStage('profile')
           else if (getPendingUserId()) setStage('pending')
-          else setStage('email')
+          else {
+            setStage('email')
+            setMode('link')
+          }
         }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -266,9 +311,9 @@ export default function AccountAuth() {
                   <button type="submit" disabled={busy || !profileLoaded}>{busy ? 'Сохраняем…' : 'Сохранить имя'}</button>
                 </form>
               </>
-            ) : stage === 'email' ? (
+            ) : stage === 'email' && mode === 'link' ? (
               <>
-                <p className="account-auth-description">Укажите email. Мы привяжем его к текущей сессии, не создавая новый аккаунт.</p>
+                <p className="account-auth-description">Привяжите email к текущей сессии. Это сохранит ваши отчёты и будущие публикации, даже если вы потеряете данные браузера.</p>
                 <form className="account-auth-form" onSubmit={requestEmailLink}>
                   <label htmlFor="account-email">Электронная почта</label>
                   <input
@@ -281,18 +326,38 @@ export default function AccountAuth() {
                     required
                     disabled={busy}
                   />
-                  <button type="submit" disabled={busy || !email.trim()}>{busy ? 'Отправляем…' : 'Отправить письмо для подтверждения'}</button>
+                  <button type="submit" disabled={busy || !email.trim()}>{busy ? 'Отправляем…' : 'Привязать email'}</button>
                 </form>
+                <button type="button" className="account-auth-text-button" onClick={() => { setMode('login'); setMessage(''); setMessageIsError(false) }} disabled={busy}>Уже есть аккаунт? Войти по email</button>
                 <p className="account-auth-footnote">Регистрация необязательна для просмотра карты и отправки обычных отчётов о состоянии пляжа.</p>
+              </>
+            ) : stage === 'email' && mode === 'login' ? (
+              <>
+                <p className="account-auth-description">Введите email, который вы ранее привязали к Beach Map. Мы отправим ссылку для входа в существующий аккаунт.</p>
+                <form className="account-auth-form" onSubmit={requestLoginLink}>
+                  <label htmlFor="account-login-email">Электронная почта</label>
+                  <input
+                    id="account-login-email"
+                    type="email"
+                    value={email}
+                    onChange={event => setEmail(event.target.value)}
+                    placeholder="name@example.com"
+                    autoComplete="email"
+                    required
+                    disabled={busy}
+                  />
+                  <button type="submit" disabled={busy || !email.trim()}>{busy ? 'Отправляем…' : 'Отправить ссылку для входа'}</button>
+                </form>
+                <button type="button" className="account-auth-text-button" onClick={() => { setMode('link'); setMessage(''); setMessageIsError(false) }} disabled={busy}>Нет аккаунта? Привязать email</button>
               </>
             ) : (
               <>
-                <p className="account-auth-description">Письмо со ссылкой подтверждения отправлено на <strong>{email || 'указанный адрес'}</strong>.</p>
+                <p className="account-auth-description">{pendingAction === 'login' ? 'Если этот email зарегистрирован, письмо для входа отправлено на' : 'Письмо со ссылкой подтверждения отправлено на'} <strong>{email || 'указанный адрес'}</strong>.</p>
                 <div className="account-auth-pending">
-                  <p>Откройте письмо и перейдите по ссылке подтверждения в этом же браузере, где открыта карта Beach Map.</p>
-                  <p>После перехода приложение автоматически проверит подтверждение. Закрывать эту вкладку не нужно.</p>
+                  <p>{pendingAction === 'login' ? 'Откройте письмо и перейдите по ссылке в том же браузере, где запросили вход.' : 'Откройте письмо и перейдите по ссылке подтверждения в этом же браузере, где открыта карта Beach Map.'}</p>
+                  <p>{pendingAction === 'login' ? 'После перехода вы войдёте в прежнюю учётную запись со всеми её данными.' : 'После перехода приложение проверит подтверждение. Закрывать эту вкладку не нужно.'}</p>
                 </div>
-                <button type="button" className="account-auth-text-button" onClick={() => { setStage('email'); setMessage(''); setEmail('') }} disabled={busy}>Изменить email</button>
+                <button type="button" className="account-auth-text-button" onClick={() => { setStage('email'); setEmail(''); setMessage(''); setMode(pendingAction) }} disabled={busy}>Изменить email</button>
               </>
             )}
 
