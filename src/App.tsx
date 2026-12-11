@@ -1518,7 +1518,7 @@ function App() {
           </div>}
         </div>
       )}
-      {!isAdminRoute && <AccountAuth />}
+      <AccountAuth />
       {!isAdminRoute && (
         <div className="map-brand" aria-label="Beach Map — состояние пляжей сегодня">
           <span className="map-brand-mark" aria-hidden="true">
