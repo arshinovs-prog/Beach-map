@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { ensureAnonymousSession } from './lib/anonymousAuth'
 
 type AuthStage = 'email' | 'pending' | 'profile'
 type AuthMode = 'link' | 'login'
@@ -246,6 +247,31 @@ export default function AccountAuth() {
     }
   }
 
+  async function logOut() {
+    setBusy(true)
+    setMessage('')
+    setMessageIsError(false)
+    try {
+      // Завершаем только локальную сессию этого браузера и возвращаем карту
+      // в анонимный режим, не затрагивая аккаунт и данные пользователя.
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) throw error
+      await ensureAnonymousSession()
+      clearPendingUserId()
+      setEmail('')
+      setDisplayName('Пользователь')
+      setStage('email')
+      setMode('link')
+      setProfileLoaded(false)
+      setMessage('Вы вышли из аккаунта. Карта снова доступна в анонимном режиме.')
+      setMessageIsError(false)
+    } catch (error) {
+      showError(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function closeModal() {
     if (busy) return
     setIsOpen(false)
@@ -310,6 +336,9 @@ export default function AccountAuth() {
                   />
                   <button type="submit" disabled={busy || !profileLoaded}>{busy ? 'Сохраняем…' : 'Сохранить имя'}</button>
                 </form>
+                <button type="button" className="account-auth-text-button" onClick={() => void logOut()} disabled={busy}>
+                  {busy ? 'Выходим…' : 'Выйти из аккаунта'}
+                </button>
               </>
             ) : stage === 'email' && mode === 'link' ? (
               <>
